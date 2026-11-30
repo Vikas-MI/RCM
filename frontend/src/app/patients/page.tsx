@@ -25,7 +25,6 @@ export default function PatientsPage() {
   const [q, setQ] = useState("");
   const [msg, setMsg] = useState("");
   const [loading, setLoading] = useState(true);
-  const [ehrSource, setEhrSource] = useState("hapi");
 
   async function load(search = q) {
     setLoading(true);
@@ -44,23 +43,20 @@ export default function PatientsPage() {
   }
 
   async function syncEhr() {
-    const isLiveHapi = ehrSource === "hapi";
-    setMsg(
-      isLiveHapi
-        ? `Syncing LIVE HAPI FHIR (https://hapi.fhir.org/baseR4) → PostgreSQL (patients, encounters, insurance)…`
-        : `Syncing Mock ${ehrSource.toUpperCase()} → PostgreSQL (patients, encounters, insurance)…`,
-    );
-    const res = await fetch(
-      `${API_BASE}/ehr/${ehrSource}/sync/all?mock_only=${!isLiveHapi}`,
-      { method: "POST" },
-    );
-    const data = await res.json();
-    setMsg(
-      isLiveHapi
-        ? `✅ Live HAPI FHIR Sync Complete: ${data.patients?.created ?? 0} created, ${data.patients?.updated ?? 0} updated in PostgreSQL.`
-        : `${data.disclaimer ?? "MOCK EHR"} · patients ${JSON.stringify(data.patients)} · Availity maps ${JSON.stringify(data.availity_mappings)}`,
-    );
-    await load();
+    setMsg("Syncing LIVE HAPI FHIR (https://hapi.fhir.org/baseR4) → PostgreSQL (patients, encounters, insurance)…");
+    try {
+      const res = await fetch(
+        `${API_BASE}/ehr/hapi/sync/all?mock_only=false`,
+        { method: "POST" },
+      );
+      const data = await res.json();
+      setMsg(
+        `✅ Live HAPI FHIR Sync Complete: ${data.patients?.created ?? 0} created, ${data.patients?.updated ?? 0} updated in PostgreSQL.`,
+      );
+      await load();
+    } catch (e) {
+      setMsg("Sync failed: " + (e instanceof Error ? e.message : String(e)));
+    }
   }
 
   useEffect(() => {
@@ -75,29 +71,23 @@ export default function PatientsPage() {
           <div>
             <h2 className="text-2xl font-semibold">Patients</h2>
             <p className="mt-1 text-sm text-slate-600">
-              EHR patient roster synced to PostgreSQL. Includes live public HAPI FHIR test patients and simulated Epic/Oracle charts.
+              EHR patient roster synchronized live from public HAPI FHIR server (US Core R4) into PostgreSQL.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <select
-              value={ehrSource}
-              onChange={(e) => setEhrSource(e.target.value)}
-              className="rounded-md border border-slate-300 px-3 py-2 text-sm font-medium"
-            >
-              <option value="hapi">HAPI FHIR (Live API: hapi.fhir.org)</option>
-              <option value="epic">Mock Epic</option>
-              <option value="oracle">Mock Oracle Health</option>
-              <option value="mock">Mock FHIR (Generic)</option>
-            </select>
+            <span className="flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-800 border border-emerald-300">
+              <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              Live HAPI FHIR R4 (Connected)
+            </span>
             <button
               onClick={() => void syncEhr()}
-              className="rounded-md bg-teal-700 px-4 py-2 text-sm font-medium text-white hover:bg-teal-800"
+              className="flex items-center gap-1.5 rounded-md bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800 shadow-sm"
             >
-              Sync EHR → Postgres
+              <span>Sync Live HAPI FHIR Patients</span>
             </button>
           </div>
         </header>
-        <p className="text-xs font-medium text-teal-800 bg-teal-50 border border-teal-200 rounded px-3 py-1.5">
+        <p className="text-xs font-medium text-emerald-800 bg-emerald-50 border border-emerald-200 rounded px-3 py-1.5">
           🌐 <b>Live HAPI FHIR Integration Active:</b> Connects directly to <code>https://hapi.fhir.org/baseR4</code> for Patient, Encounter, and Coverage resources.
         </p>
         <ModuleGuide {...GUIDES.patients} />

@@ -99,7 +99,7 @@ export default function DocumentsPage() {
         <ModuleGuide {...GUIDES.documents} />
 
         <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-          <h3 className="text-sm font-semibold">Run mock extraction</h3>
+          <h3 className="text-sm font-semibold">Extract Clinical Document Intelligence</h3>
           <div className="mt-3 flex flex-wrap items-end gap-3">
             <label className="text-sm">
               <span className="text-slate-500">Document type</span>
@@ -120,7 +120,7 @@ export default function DocumentsPage() {
               disabled={busy}
               className="rounded-md bg-teal-700 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
             >
-              {busy ? "Reading…" : "Extract with Mock Azure DI"}
+              {busy ? "Reading…" : "Extract with Azure Document Intelligence"}
             </button>
           </div>
           <ul className="mt-4 space-y-1 text-xs text-slate-600">

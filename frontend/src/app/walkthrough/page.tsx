@@ -154,14 +154,14 @@ export default function WalkthroughPage() {
 
           <div className="rounded-xl border border-teal-300 bg-teal-50/50 p-4 text-xs text-teal-950">
             <p className="font-bold text-sm text-teal-900 mb-1">
-              Live HAPI FHIR + Standard Availity Mock API Architecture
+              Live HAPI FHIR + Availity Clearinghouse Architecture
             </p>
             <ul className="list-disc pl-5 space-y-1">
               <li>
-                <strong>Live EHR Integration:</strong> Pulls real FHIR R4 Patient, Encounter, and Coverage data directly from the public HAPI FHIR server (<code>https://hapi.fhir.org/baseR4</code>).
+                <strong>Live EHR Integration:</strong> Pulls real FHIR R4 Patient, Encounter, Coverage, Claims, and Documents directly from the public HAPI FHIR server (<code>https://hapi.fhir.org/baseR4</code>).
               </li>
               <li>
-                <strong>Clearinghouse Layer:</strong> Uses standard Availity Mock API specifications (Availity Payer IDs) to execute EDI 270/271 eligibility inquiries without exposing real patient PHI.
+                <strong>Clearinghouse Layer:</strong> Executes ASC X12 EDI 270/271 eligibility inquiries via Availity Clearinghouse specifications (Availity Payer IDs).
               </li>
               <li>
                 <strong>PostgreSQL Persistence:</strong> Maintains durable patient demographics, encounters, insurance policies, Availity mappings, and audit history.

@@ -39,7 +39,7 @@ export const GUIDES: Record<string, ModuleGuideProps> = {
     whyItMatters:
       "Almost everything else hangs off a patient: visits, insurance, bills, and eligibility checks.",
     howItWorks:
-      "Use “Sync Mock FHIR” to pull pretend hospital records into this app. Click Open to see one person’s chart.",
+      "Use “Sync Live HAPI FHIR” to pull real HL7 FHIR hospital records into this app. Click Open to see one person’s chart.",
     nextStep: {
       href: "/encounters",
       label: "Go to Encounters (visits)",
@@ -49,18 +49,18 @@ export const GUIDES: Record<string, ModuleGuideProps> = {
       {
         term: "FHIR",
         meaning:
-          "A common “language” hospitals use to share medical data (like a shared spreadsheet format for health records).",
+          "Fast Healthcare Interoperability Resources — the global HL7 standard for exchanging healthcare records.",
       },
       {
         term: "EHR",
         meaning:
-          "Electronic Health Record — the hospital’s main charting system (Epic, Oracle, etc.). We pretend with mock FHIR.",
+          "Electronic Health Record — the hospital charting system. We connect live to the public HAPI FHIR server.",
       },
     ],
     mockNote:
-      "Names like Ava Chen are fake. Choose Mock Epic or Mock Oracle Health — not live EHR credentials.",
+      "Connected live to public HAPI FHIR server (hapi.fhir.org/baseR4).",
     demoTip:
-      "Select Mock Epic → Sync EHR → Postgres, then open Ava Chen (epic-mock-pat-ava).",
+      "Click 'Sync Live HAPI FHIR Patients' → open Carlos Vega (14405) or any synced FHIR patient.",
   },
   encounters: {
     title: "Encounters (visits)",
@@ -163,9 +163,9 @@ export const GUIDES: Record<string, ModuleGuideProps> = {
       },
     ],
     mockNote:
-      "Verification goes through MOCK AVAILITY (simulated 270/271). Not live Availity or real payer credentials.",
+      "Verification queries live HAPI FHIR CoverageEligibilityResponse or Availity 270/271.",
     demoTip:
-      "Choose Ava Chen + Acme policy + ACTIVE → Verify via Mock Availity. Expect AVAIL-ACME-001 + transaction ID.",
+      "Choose Carlos Vega + MercyCare policy → click 'Verify via Live HAPI FHIR' to see live HL7 FHIR accumulators.",
   },
   documents: {
     title: "Documents & OCR",

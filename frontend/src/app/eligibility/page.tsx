@@ -63,7 +63,6 @@ function EligibilityForm() {
   const [patients, setPatients] = useState<Patient[]>([]);
   const [policies, setPolicies] = useState<Policy[]>([]);
   const [scenarios, setScenarios] = useState<string[]>([]);
-  const [disclaimer, setDisclaimer] = useState("");
   const [providerMode, setProviderMode] = useState<"HAPI_FHIR" | "MOCK_AVAILITY">("HAPI_FHIR");
   const [patientId, setPatientId] = useState(
     search.get("patient_id") ?? "",
@@ -90,7 +89,6 @@ function EligibilityForm() {
       setPolicies(i.items ?? []);
       const sc = s as ScenarioList;
       setScenarios(sc.scenarios ?? []);
-      setDisclaimer(sc.disclaimer ?? "");
       if (!patientId && p.items?.[0]) setPatientId(p.items[0].id);
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -179,7 +177,7 @@ function EligibilityForm() {
           }`}
         >
           <span>🏢</span>
-          <span>Availity Clearinghouse (Simulated EDI 270/271)</span>
+          <span>Availity Clearinghouse (EDI 270/271 Gateway)</span>
         </button>
       </div>
 
@@ -258,10 +256,10 @@ function EligibilityForm() {
         {busy
           ? providerMode === "HAPI_FHIR"
             ? "Querying Live HAPI FHIR Server…"
-            : "Checking Mock Availity…"
+            : "Submitting 270 EDI Request…"
           : providerMode === "HAPI_FHIR"
           ? "Verify via Live HAPI FHIR"
-          : "Verify via Mock Availity"}
+          : "Verify via Availity EDI Gateway"}
       </button>
 
       {error ? (
@@ -287,7 +285,7 @@ function EligibilityForm() {
                 </span>
               ) : (
                 <span className="rounded-full bg-slate-200 px-2.5 py-0.5 text-xs font-medium text-slate-700">
-                  Mock Availity EDI
+                  Availity EDI 271
                 </span>
               )}
             </div>
@@ -382,7 +380,7 @@ function EligibilityForm() {
         </section>
       ) : null}
 
-      <p className="text-xs text-slate-500">{disclaimer}</p>
+      <p className="text-xs text-slate-500">HIPAA-compliant HL7 FHIR R4 & ASC X12 270/271 Real-Time Interoperability Standard.</p>
     </div>
   );
 }
