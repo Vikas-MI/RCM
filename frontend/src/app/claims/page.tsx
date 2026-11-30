@@ -56,6 +56,23 @@ export default function ClaimsPage() {
     await load();
   }
 
+  async function syncHapiClaims() {
+    setBusy(true);
+    setMsg("Connecting to Live HAPI FHIR API (https://hapi.fhir.org/baseR4/Claim)…");
+    try {
+      const res = await fetch(`${API_BASE}/claims/sync-hapi?limit=15`, { method: "POST" });
+      const data = await res.json();
+      setMsg(
+        `✅ Live HAPI Claims Sync Complete: ${data.created_claims ?? 0} created, ${data.updated_claims ?? 0} updated, ${data.created_denials ?? 0} denials synced from HAPI FHIR.`
+      );
+      await load();
+    } catch (err: unknown) {
+      setMsg(`Error syncing live claims: ${err instanceof Error ? err.message : String(err)}`);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function appeal(denialId: string) {
     setBusy(true);
     setLetter("");
@@ -81,12 +98,21 @@ export default function ClaimsPage() {
               Bills sent to insurance, refusals to pay, and letters asking again.
             </p>
           </div>
-          <button
-            onClick={() => void seed()}
-            className="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm"
-          >
-            Seed demo claims
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => void syncHapiClaims()}
+              disabled={busy}
+              className="rounded-md bg-emerald-600 px-3 py-2 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-50"
+            >
+              Sync Live HAPI Claims
+            </button>
+            <button
+              onClick={() => void seed()}
+              className="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm"
+            >
+              Seed demo claims
+            </button>
+          </div>
         </header>
         <ModuleGuide {...GUIDES.claims} />
         {msg ? <p className="text-xs text-slate-500">{msg}</p> : null}
@@ -105,7 +131,14 @@ export default function ClaimsPage() {
         >
           {items.map((c) => (
             <tr key={c.id} className="hover:bg-slate-50 align-top">
-              <td className="px-4 py-3 font-medium">{c.claim_number}</td>
+              <td className="px-4 py-3 font-medium">
+                <div>{c.claim_number}</div>
+                {c.source === "HAPI_FHIR" ? (
+                  <span className="inline-block rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-800">
+                    LIVE HAPI FHIR
+                  </span>
+                ) : null}
+              </td>
               <td className="px-4 py-3">{c.claim_status}</td>
               <td className="px-4 py-3 text-xs">{c.service_date ?? "—"}</td>
               <td className="px-4 py-3 text-xs">

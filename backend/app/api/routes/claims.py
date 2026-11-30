@@ -30,3 +30,9 @@ def draft_appeal(denial_id: UUID, db: Session = Depends(get_db)):
 @router.post("/claims/seed")
 def seed_claims(db: Session = Depends(get_db)):
     return claims_service.seed_claims_bundle(db)
+
+
+@router.post("/claims/sync-hapi")
+def sync_hapi_claims(limit: int = 15, db: Session = Depends(get_db)):
+    """Sync live HL7 FHIR Claim resources directly from https://hapi.fhir.org/baseR4."""
+    return claims_service.sync_claims_from_hapi(db, limit=limit)

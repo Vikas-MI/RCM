@@ -274,7 +274,7 @@ def sync_coverage(
 def sync_all(
     db: Session, use_mock_only: bool = True, ehr_source: str = "epic"
 ) -> dict:
-    return {
+    res = {
         "ehr_source": ehr_source,
         "mode": "MOCK" if use_mock_only or ehr_source in ("epic", "oracle", "mock") else "LIVE_ATTEMPT",
         "disclaimer": (
@@ -286,6 +286,13 @@ def sync_all(
         ),
         "coverage": sync_coverage(db, use_mock_only=use_mock_only, ehr_source=ehr_source),
     }
+    if ehr_source == "hapi" and not use_mock_only:
+        from app.services.claims_service import sync_claims_from_hapi
+        from app.services.document_service import sync_documents_from_hapi
+
+        res["claims"] = sync_claims_from_hapi(db, limit=10)
+        res["documents"] = sync_documents_from_hapi(db, limit=10)
+    return res
 
 
 def ensure_availity_payer_mappings(db: Session) -> dict:

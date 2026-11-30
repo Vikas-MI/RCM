@@ -155,6 +155,17 @@ Sample Response:
     "skipped": 19,
     "source": "HAPI_FHIR"
   },
+  "claims": {
+    "created_claims": 10,
+    "updated_claims": 0,
+    "created_denials": 4,
+    "source": "HAPI_FHIR"
+  },
+  "documents": {
+    "created_documents": 10,
+    "updated_documents": 0,
+    "source": "HAPI_FHIR"
+  },
   "availity_mappings": {
     "mappings_upserted": 0,
     "source": "MOCK_AVAILITY",

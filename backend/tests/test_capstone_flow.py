@@ -108,3 +108,36 @@ def test_capstone_eligibility_verification_and_history():
     history = hist_res.json()
     assert len(history) > 0
     assert history[0]["current_status"] == "ACTIVE"
+
+
+def test_capstone_live_claims_sync():
+    """Verify live HAPI FHIR Claim synchronization endpoint."""
+    res = client.post("/api/claims/sync-hapi?limit=5")
+    assert res.status_code == 200
+    data = res.json()
+    assert "source" in data
+    assert data["source"] == "HAPI_FHIR"
+
+    claims_res = client.get("/api/claims")
+    assert claims_res.status_code == 200
+    claims_data = claims_res.json()
+    assert claims_data["total"] > 0
+    hapi_claim = next((c for c in claims_data["items"] if c.get("source") == "HAPI_FHIR"), None)
+    assert hapi_claim is not None
+
+
+def test_capstone_live_documents_sync():
+    """Verify live HAPI FHIR DocumentReference synchronization endpoint."""
+    res = client.post("/api/documents/sync-hapi?limit=5")
+    assert res.status_code == 200
+    data = res.json()
+    assert "source" in data
+    assert data["source"] == "HAPI_FHIR"
+
+    docs_res = client.get("/api/documents")
+    assert docs_res.status_code == 200
+    docs_data = docs_res.json()
+    assert docs_data["total"] > 0
+    hapi_doc = next((d for d in docs_data["items"] if d.get("source") == "HAPI_FHIR"), None)
+    assert hapi_doc is not None
+

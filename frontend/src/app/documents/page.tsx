@@ -25,6 +25,7 @@ export default function DocumentsPage() {
   const [docType, setDocType] = useState("insurance_card");
   const [busy, setBusy] = useState(false);
   const [last, setLast] = useState<Doc | null>(null);
+  const [msg, setMsg] = useState("");
 
   async function load() {
     const [t, d] = await Promise.all([
@@ -38,6 +39,23 @@ export default function DocumentsPage() {
   useEffect(() => {
     void load();
   }, []);
+
+  async function syncHapiDocs() {
+    setBusy(true);
+    setMsg("Connecting to Live HAPI FHIR API (https://hapi.fhir.org/baseR4/DocumentReference)…");
+    try {
+      const res = await fetch(`${API_BASE}/documents/sync-hapi?limit=15`, { method: "POST" });
+      const data = await res.json();
+      setMsg(
+        `✅ Live HAPI Documents Sync Complete: ${data.created_documents ?? 0} created, ${data.updated_documents ?? 0} updated from HAPI FHIR.`
+      );
+      await load();
+    } catch (err: unknown) {
+      setMsg(`Error syncing live documents: ${err instanceof Error ? err.message : String(err)}`);
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function runExtract() {
     setBusy(true);
@@ -62,12 +80,22 @@ export default function DocumentsPage() {
   return (
     <AppShell activeHref="/documents">
       <div className="space-y-6">
-        <header>
-          <h2 className="text-2xl font-semibold">Healthcare Documents (OCR)</h2>
-          <p className="mt-1 text-sm text-slate-600">
-            Read insurance cards, EOBs, and notes into structured fields.
-          </p>
+        <header className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 className="text-2xl font-semibold">Healthcare Documents (OCR & FHIR)</h2>
+            <p className="mt-1 text-sm text-slate-600">
+              Read insurance cards, EOBs, and clinical notes from HAPI FHIR DocumentReferences.
+            </p>
+          </div>
+          <button
+            onClick={() => void syncHapiDocs()}
+            disabled={busy}
+            className="rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-50"
+          >
+            Sync Live HAPI Documents
+          </button>
         </header>
+        {msg ? <p className="text-xs font-medium text-emerald-800">{msg}</p> : null}
         <ModuleGuide {...GUIDES.documents} />
 
         <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
@@ -120,7 +148,14 @@ export default function DocumentsPage() {
         >
           {items.map((d) => (
             <tr key={d.id} className="hover:bg-slate-50">
-              <td className="px-4 py-3 font-medium">{d.filename}</td>
+              <td className="px-4 py-3 font-medium">
+                <div>{d.filename}</div>
+                {d.ocr_provider === "HAPI_FHIR_DOCUMENT_REFERENCE" ? (
+                  <span className="inline-block rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-800">
+                    LIVE HAPI FHIR
+                  </span>
+                ) : null}
+              </td>
               <td className="px-4 py-3">{d.doc_type}</td>
               <td className="px-4 py-3 text-xs">{d.ocr_provider}</td>
               <td className="px-4 py-3">{d.ocr_status}</td>

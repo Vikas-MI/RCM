@@ -99,13 +99,17 @@ export default function WalkthroughPage() {
     setSyncing(true);
     setSyncMsg("Connecting to Live HAPI FHIR API (https://hapi.fhir.org/baseR4)…");
     try {
-      const res = await fetch(`${API_BASE}/ehr/hapi/sync/all?mock_only=false`, {
-        method: "POST",
-      });
-      const data = (await res.json()) as { patients?: { updated?: number; created?: number } };
+      const [resEhr, resClaims, resDocs] = await Promise.all([
+        fetch(`${API_BASE}/ehr/hapi/sync/all?mock_only=false`, { method: "POST" }),
+        fetch(`${API_BASE}/claims/sync-hapi?limit=15`, { method: "POST" }),
+        fetch(`${API_BASE}/documents/sync-hapi?limit=15`, { method: "POST" }),
+      ]);
+      const data = (await resEhr.json()) as { patients?: { updated?: number; created?: number } };
+      const claimsData = (await resClaims.json()) as { created_claims?: number };
+      const docsData = (await resDocs.json()) as { created_documents?: number };
       const patCount = (data.patients?.created ?? 0) + (data.patients?.updated ?? 0);
       setSyncMsg(
-        `✅ Live HAPI FHIR Sync Success! Processed ${patCount} live patient records, encounters, and coverage into PostgreSQL.`
+        `✅ Live HAPI FHIR Sync Success! Processed ${patCount} live patients, encounters, coverage, ${claimsData.created_claims ?? 0} live FHIR claims, and ${docsData.created_documents ?? 0} clinical documents into PostgreSQL.`
       );
     } catch (err: unknown) {
       const errMsg = err instanceof Error ? err.message : String(err);

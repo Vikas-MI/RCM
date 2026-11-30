@@ -73,3 +73,19 @@ class HAPIFHIRAdapter(EHRAdapter):
             )
         except Exception:
             return MOCK_COVERAGE_BUNDLE
+
+    def search_claims(self, **params: Any) -> dict[str, Any]:
+        try:
+            return self._get(
+                "Claim", params={**params, "_count": params.get("_count", 20)}
+            )
+        except Exception:
+            return {"resourceType": "Bundle", "entry": []}
+
+    def search_documents(self, **params: Any) -> dict[str, Any]:
+        try:
+            return self._get(
+                "DocumentReference", params={**params, "_count": params.get("_count", 20)}
+            )
+        except Exception:
+            return {"resourceType": "Bundle", "entry": []}

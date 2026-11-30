@@ -32,6 +32,12 @@ def extract(body: DocumentExtractIn, db: Session = Depends(get_db)):
     )
 
 
+@router.post("/sync-hapi")
+def sync_hapi_documents(limit: int = 15, db: Session = Depends(get_db)):
+    """Sync live HL7 FHIR DocumentReference resources directly from https://hapi.fhir.org/baseR4."""
+    return document_service.sync_documents_from_hapi(db, limit=limit)
+
+
 @router.get("/types")
 def document_types():
     return {
