@@ -77,12 +77,12 @@ pip install -r requirements.txt
 alembic upgrade head
 
 # Start backend server
-uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+uvicorn app.main:app --host 0.0.0.0 --port 8080 --reload
 ```
-- **Backend URL:** http://localhost:8000
-- **Interactive Swagger Docs:** http://localhost:8000/docs
-- **Health Check:** http://localhost:8000/api/health
-- **Integrations Status:** http://localhost:8000/api/integrations/status
+- **Backend URL:** http://localhost:8080
+- **Interactive Swagger Docs:** http://localhost:8080/docs
+- **Health Check:** http://localhost:8080/api/health
+- **Integrations Status:** http://localhost:8080/api/integrations/status
 
 ### 3. Frontend Application (Next.js)
 
@@ -95,11 +95,11 @@ npm install
 # Start development server
 npm run dev
 ```
-- **Frontend URL:** http://localhost:3002 (or http://localhost:3000)
-- **Start Here / Capstone Scorecard:** http://localhost:3002/walkthrough
-- **Live Patients Sync:** http://localhost:3002/patients
-- **Eligibility Verification Lab:** http://localhost:3002/eligibility
-- **Payers Directory:** http://localhost:3002/payers
+- **Frontend URL:** http://localhost:3005
+- **Start Here / Capstone Scorecard:** http://localhost:3005/walkthrough
+- **Live Patients Sync:** http://localhost:3005/patients
+- **Eligibility Verification Lab:** http://localhost:3005/eligibility
+- **Payers Directory:** http://localhost:3005/payers
 
 ---
 
@@ -128,7 +128,7 @@ All 7 test cases covering the entire Capstone flow pass:
 To sync live FHIR patients directly from `https://hapi.fhir.org/baseR4` into PostgreSQL via CLI:
 
 ```bash
-curl -X POST "http://localhost:8000/api/ehr/hapi/sync/all?mock_only=false"
+curl -X POST "http://localhost:8080/api/ehr/hapi/sync/all?mock_only=false"
 ```
 
 Sample Response:
@@ -166,7 +166,7 @@ Sample Response:
 To run an Availity 270/271 eligibility verification for a live patient (e.g. Carlos Vega, ID `14405`, MercyCare Health Plan):
 
 ```bash
-curl -X POST "http://localhost:8000/api/availity/eligibility/verify" \
+curl -X POST "http://localhost:8080/api/availity/eligibility/verify" \
   -H "Content-Type: application/json" \
   -d '{
     "patient_id": "<patient-uuid>",

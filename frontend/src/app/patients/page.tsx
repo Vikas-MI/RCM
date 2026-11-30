@@ -37,7 +37,7 @@ export default function PatientsPage() {
       const data = await res.json();
       setItems(data.items ?? []);
     } catch {
-      setMsg("Could not reach API. Is the backend running on :8000?");
+      setMsg("Could not reach API. Is the backend running on :8080?");
     } finally {
       setLoading(false);
     }
