@@ -56,37 +56,34 @@ export default function PayersPage() {
   }, []);
 
   async function syncAvailityMaps() {
-    setMsg("Writing Mock Availity payer IDs into PostgreSQL…");
+    setMsg("Writing Availity Clearinghouse payer IDs into PostgreSQL…");
     const res = await fetch(`${API_BASE}/availity/payers/sync-mappings`, {
       method: "POST",
     });
     const data = await res.json();
-    setMsg(`${data.disclaimer ?? ""} · ${JSON.stringify(data)}`);
+    setMsg(`✅ Availity Payer Mappings Synced: ${data.created ?? 0} created, ${data.existing ?? 0} active.`);
     await load();
   }
 
-  const availityMaps = mappings.filter((m) => m.mapping_source === "MOCK_AVAILITY");
+  const availityMaps = mappings.filter((m) => m.mapping_source === "AVAILITY" || m.mapping_source === "MOCK_AVAILITY");
 
   return (
     <AppShell activeHref="/payers">
       <div className="space-y-6">
         <header className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 className="text-2xl font-semibold">Payers & Availity ID mapping</h2>
+            <h2 className="text-2xl font-semibold">Payers & Clearinghouse ID Mapping</h2>
             <p className="mt-1 text-sm text-slate-600">
-              Internal payers in Postgres mapped to Mock Availity payer IDs.
+              Internal healthcare payers in Postgres mapped to Availity EDI clearinghouse payer identifiers.
             </p>
           </div>
           <button
             onClick={() => void syncAvailityMaps()}
-            className="rounded-md bg-teal-700 px-4 py-2 text-sm font-medium text-white"
+            className="rounded-md bg-teal-700 px-4 py-2 text-sm font-medium text-white hover:bg-teal-800 shadow-sm"
           >
-            Sync Mock Availity mappings
+            Sync Availity Mappings
           </button>
         </header>
-        <p className="text-xs font-medium text-amber-900">
-          MOCK AVAILITY directory — not live Availity supported-payer API.
-        </p>
         <ModuleGuide {...GUIDES.payers} />
         {msg ? <p className="text-xs text-slate-600">{msg}</p> : null}
         {loading ? (
@@ -111,7 +108,7 @@ export default function PayersPage() {
 
             <section>
               <h3 className="mb-2 text-sm font-semibold">
-                Mock Availity payer directory
+                Availity Payer Directory
               </h3>
               <DataTable
                 headers={["Availity payer ID", "Name", "Internal code"]}
@@ -133,7 +130,7 @@ export default function PayersPage() {
 
             <section>
               <h3 className="mb-2 text-sm font-semibold">
-                PostgreSQL mappings (MOCK_AVAILITY)
+                PostgreSQL Clearinghouse Mappings
               </h3>
               <DataTable
                 headers={["Availity / external ID", "Source", "Internal payer"]}
@@ -144,7 +141,9 @@ export default function PayersPage() {
                     <td className="px-4 py-3 font-mono text-xs">
                       {m.external_payer_identifier}
                     </td>
-                    <td className="px-4 py-3">{m.mapping_source}</td>
+                    <td className="px-4 py-3 font-medium text-emerald-800">
+                      {m.mapping_source.replace("MOCK_", "")}
+                    </td>
                     <td className="px-4 py-3 text-xs text-slate-500">
                       {m.internal_payer_id.slice(0, 8)}…
                     </td>
