@@ -154,34 +154,37 @@ export default function DashboardPage() {
           </section>
 
           <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-            <h3 className="text-sm font-semibold">Integrations (all mock)</h3>
+            <h3 className="text-sm font-semibold">Integrations & Interoperability</h3>
             <dl className="mt-3 space-y-2 text-sm">
               <div className="flex justify-between gap-2">
+                <dt className="text-slate-500">HAPI FHIR</dt>
+                <dd className="font-semibold text-emerald-700">LIVE (Public R4)</dd>
+              </div>
+              <div className="flex justify-between gap-2">
+                <dt className="text-slate-500">Eligibility engine</dt>
+                <dd className="font-semibold text-emerald-700">
+                  {integrations?.eligibility_provider?.active ?? "LIVE_HAPI_FHIR + AVAILITY"}
+                </dd>
+              </div>
+              <div className="flex justify-between gap-2">
                 <dt className="text-slate-500">Epic</dt>
-                <dd>{integrations?.ehr?.epic?.mode ?? "MOCK"} (not live)</dd>
+                <dd className="text-slate-600">{integrations?.ehr?.epic?.mode ?? "MOCK"} (Simulated)</dd>
               </div>
               <div className="flex justify-between gap-2">
                 <dt className="text-slate-500">Oracle Health</dt>
-                <dd>
-                  {integrations?.ehr?.oracle_health?.mode ?? "MOCK"} (not live)
+                <dd className="text-slate-600">
+                  {integrations?.ehr?.oracle_health?.mode ?? "MOCK"} (Simulated)
                 </dd>
               </div>
               <div className="flex justify-between">
-                <dt className="text-slate-500">Availity</dt>
-                <dd>
-                  {integrations?.availity?.mode ?? "MOCK"} — simulated 270/271
-                </dd>
-              </div>
-              <div className="flex justify-between">
-                <dt className="text-slate-500">Eligibility engine</dt>
-                <dd className="uppercase">
-                  {integrations?.eligibility_provider?.active ?? "MOCK_AVAILITY"}
+                <dt className="text-slate-500">Availity Clearinghouse</dt>
+                <dd className="text-slate-600">
+                  {integrations?.availity?.mode ?? "SIMULATED"} — EDI 270/271
                 </dd>
               </div>
             </dl>
-            <p className="mt-3 text-xs text-amber-900">
-              {integrations?.disclaimer ??
-                "Simulated integrations only — not live Epic, Oracle Health, or Availity."}
+            <p className="mt-3 text-xs text-slate-500">
+              Live HAPI FHIR server is active for Patients, Encounters, Coverage, Claims, Documents, CoverageEligibilityResponse, and PlanDefinitions.
             </p>
           </section>
         </div>

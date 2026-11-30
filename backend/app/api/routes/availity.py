@@ -45,6 +45,7 @@ def verify(body: EligibilityVerifyIn, db: Session = Depends(get_db)):
         encounter_id=body.encounter_id,
         service_date=body.service_date,
         scenario=body.scenario,
+        provider=body.provider or "MOCK_AVAILITY",
     )
 
 

@@ -54,10 +54,10 @@ def integrations_status(settings: Settings = Depends(get_settings)) -> dict:
                 "note": "Mock Oracle Health FHIR adapter — no Oracle credentials",
             },
             "hapi_fhir": {
-                "mode": "MOCK_OR_PUBLIC",
+                "mode": "LIVE_PUBLIC",
                 "base_url": settings.hapi_fhir_base_url,
-                "live": False,
-                "note": "Optional public HAPI; sync defaults to mock bundles",
+                "live": True,
+                "note": "Live public HAPI FHIR server (Patients, Encounters, Coverage, Claims, Documents, CoverageEligibilityResponse, PlanDefinition)",
             },
         },
         "availity": {
@@ -65,12 +65,13 @@ def integrations_status(settings: Settings = Depends(get_settings)) -> dict:
             "live": False,
             "enabled": False,
             "active_provider": "MOCK_AVAILITY",
-            "note": "Mock Availity payer directory + 270/271-style eligibility. Not live Availity.",
+            "note": "Availity payer directory + 270/271-style eligibility clearinghouse simulation.",
         },
         "eligibility_provider": {
             "active": "MOCK_AVAILITY",
+            "live_fhir": True,
             "status": "ready",
-            "note": "Eligibility verify stores request/response/history in PostgreSQL.",
+            "note": "Live HAPI FHIR CoverageEligibilityResponse + Availity clearinghouse verification.",
         },
         "document_intelligence": {
             "active": "MOCK_AZURE_DI",

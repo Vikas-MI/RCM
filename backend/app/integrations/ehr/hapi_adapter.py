@@ -74,6 +74,9 @@ class HAPIFHIRAdapter(EHRAdapter):
         except Exception:
             return MOCK_COVERAGE_BUNDLE
 
+    def get_coverage(self, coverage_id: str) -> dict[str, Any]:
+        return self._get(f"Coverage/{coverage_id}")
+
     def search_claims(self, **params: Any) -> dict[str, Any]:
         try:
             return self._get(
@@ -89,3 +92,26 @@ class HAPIFHIRAdapter(EHRAdapter):
             )
         except Exception:
             return {"resourceType": "Bundle", "entry": []}
+
+    def search_coverage_eligibility_responses(self, **params: Any) -> dict[str, Any]:
+        try:
+            return self._get(
+                "CoverageEligibilityResponse",
+                params={**params, "_count": params.get("_count", 20)},
+            )
+        except Exception:
+            return {"resourceType": "Bundle", "entry": []}
+
+    def get_coverage_eligibility_response(self, response_id: str) -> dict[str, Any]:
+        return self._get(f"CoverageEligibilityResponse/{response_id}")
+
+    def search_plan_definitions(self, **params: Any) -> dict[str, Any]:
+        try:
+            return self._get(
+                "PlanDefinition", params={**params, "_count": params.get("_count", 10)}
+            )
+        except Exception:
+            return {"resourceType": "Bundle", "entry": []}
+
+    def get_plan_definition(self, plan_id: str) -> dict[str, Any]:
+        return self._get(f"PlanDefinition/{plan_id}")

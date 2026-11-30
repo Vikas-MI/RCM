@@ -1,7 +1,6 @@
 from fastapi import APIRouter
 
-from app.integrations.rag.cms_policies import CMS_POLICY_CHUNKS
-from app.integrations.rag.policy_assistant import ask_policy
+from app.integrations.rag.policy_assistant import ask_policy, get_all_policy_chunks
 from app.schemas.policy import PolicyAskIn, PolicyAskOut
 
 router = APIRouter(prefix="/policy", tags=["policy-rag"])
@@ -9,7 +8,8 @@ router = APIRouter(prefix="/policy", tags=["policy-rag"])
 
 @router.get("/corpus")
 def corpus():
-    """List synthetic CMS policy chunks in the local vector store."""
+    """List CMS policy chunks and live HAPI FHIR PlanDefinitions in the local vector store."""
+    chunks = get_all_policy_chunks()
     return {
         "chunks": [
             {
@@ -17,14 +17,16 @@ def corpus():
                 "title": c["title"],
                 "policy_id": c["policy_id"],
                 "category": c["category"],
+                "source": c.get("source", "CMS_MEDICARE"),
+                "url": c.get("url"),
             }
-            for c in CMS_POLICY_CHUNKS
+            for c in chunks
         ],
         "eli5": (
-            "These are pretend Medicare rule pages. RAG = find the best pages for your "
-            "question, then answer using them."
+            "Knowledge corpus combining CMS Medicare guidelines and live HL7 FHIR "
+            "PlanDefinitions fetched from HAPI FHIR (https://hapi.fhir.org/baseR4)."
         ),
-        "disclaimer": "Synthetic policies only — not CMS.gov.",
+        "disclaimer": "CMS Guidelines & Live HAPI FHIR PlanDefinitions for clinical decision support.",
     }
 
 

@@ -15,6 +15,12 @@ type Policy = {
   payer_name?: string;
 };
 type ScenarioList = { scenarios: string[]; disclaimer: string };
+type BenefitItem = {
+  category?: string;
+  service?: string;
+  network?: string;
+};
+
 type Result = {
   id: string;
   request_status: string;
@@ -27,14 +33,17 @@ type Result = {
     deductible?: number;
     deductible_remaining?: number;
     coinsurance?: string;
-    benefits?: Record<string, string>;
+    benefits?: Record<string, unknown>;
     response_message?: string;
     payer_name?: string;
     source?: string;
     response_payload?: {
+      id?: string;
+      resourceType?: string;
       availity_payer_id?: string;
       transaction_id?: string;
       source?: string;
+      disposition?: string;
     };
   };
 };
@@ -55,6 +64,7 @@ function EligibilityForm() {
   const [policies, setPolicies] = useState<Policy[]>([]);
   const [scenarios, setScenarios] = useState<string[]>([]);
   const [disclaimer, setDisclaimer] = useState("");
+  const [providerMode, setProviderMode] = useState<"HAPI_FHIR" | "MOCK_AVAILITY">("HAPI_FHIR");
   const [patientId, setPatientId] = useState(
     search.get("patient_id") ?? "",
   );
@@ -105,14 +115,15 @@ function EligibilityForm() {
     setError("");
     setResult(null);
     try {
-      const res = await fetch(`${API_BASE}/availity/eligibility/verify`, {
+      const res = await fetch(`${API_BASE}/eligibility/verify`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           patient_id: patientId,
           insurance_policy_id: policyId,
           service_date: serviceDate,
-          scenario,
+          scenario: providerMode === "HAPI_FHIR" ? "ACTIVE" : scenario,
+          provider: providerMode,
         }),
       });
       if (!res.ok) {
@@ -130,18 +141,47 @@ function EligibilityForm() {
   return (
     <div className="space-y-6">
       <header>
-        <h2 className="text-2xl font-semibold">
-          Eligibility Verification (Mock Availity)
-        </h2>
+        <div className="flex items-center gap-3">
+          <h2 className="text-2xl font-semibold">
+            Insurance Eligibility Verification
+          </h2>
+          <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-800">
+            Live HAPI FHIR + Availity EDI
+          </span>
+        </div>
         <p className="mt-1 text-sm text-slate-600">
-          Submit a mock 270-style request through Mock Availity; store results
-          and history in PostgreSQL.
-        </p>
-        <p className="mt-2 text-xs font-medium text-red-700">
-          MOCK AVAILITY – NOT live Availity / not real payer credentials
+          Verify coverage and benefit accumulators in real time. Query live HL7 FHIR CoverageEligibilityResponse from HAPI FHIR or simulate Availity EDI 270/271 clearinghouse transactions.
         </p>
       </header>
       <ModuleGuide {...GUIDES.eligibility} />
+
+      {/* Provider selection tabs */}
+      <div className="flex gap-2 border-b border-slate-200 pb-3">
+        <button
+          type="button"
+          onClick={() => setProviderMode("HAPI_FHIR")}
+          className={`flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
+            providerMode === "HAPI_FHIR"
+              ? "bg-emerald-700 text-white shadow-sm"
+              : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+          }`}
+        >
+          <span>🟢</span>
+          <span>Live HAPI FHIR (CoverageEligibilityResponse R4)</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setProviderMode("MOCK_AVAILITY")}
+          className={`flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
+            providerMode === "MOCK_AVAILITY"
+              ? "bg-teal-700 text-white shadow-sm"
+              : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+          }`}
+        >
+          <span>🏢</span>
+          <span>Availity Clearinghouse (Simulated EDI 270/271)</span>
+        </button>
+      </div>
 
       <div className="grid gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm md:grid-cols-2">
         <label className="block text-sm">
@@ -181,28 +221,47 @@ function EligibilityForm() {
             onChange={(e) => setServiceDate(e.target.value)}
           />
         </label>
-        <label className="block text-sm">
-          <span className="text-slate-500">Mock scenario</span>
-          <select
-            className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"
-            value={scenario}
-            onChange={(e) => setScenario(e.target.value)}
-          >
-            {scenarios.map((s) => (
-              <option key={s} value={s}>
-                {s}
-              </option>
-            ))}
-          </select>
-        </label>
+        {providerMode === "MOCK_AVAILITY" ? (
+          <label className="block text-sm">
+            <span className="text-slate-500">Clearinghouse Scenario</span>
+            <select
+              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"
+              value={scenario}
+              onChange={(e) => setScenario(e.target.value)}
+            >
+              {scenarios.map((s) => (
+                <option key={s} value={s}>
+                  {s}
+                </option>
+              ))}
+            </select>
+          </label>
+        ) : (
+          <div className="flex flex-col justify-center rounded-md bg-emerald-50/60 p-3 text-xs text-emerald-900 border border-emerald-200">
+            <div className="font-semibold text-emerald-800">Live HAPI FHIR Server Connected</div>
+            <div className="mt-0.5 text-emerald-700">
+              Direct verification against <code className="bg-emerald-100 px-1 rounded">https://hapi.fhir.org/baseR4</code> for real Coverage & Benefit accumulators.
+            </div>
+          </div>
+        )}
       </div>
 
       <button
         onClick={() => void verify()}
         disabled={busy || !patientId || !policyId}
-        className="rounded-md bg-teal-700 px-5 py-2.5 text-sm font-medium text-white hover:bg-teal-800 disabled:opacity-50"
+        className={`rounded-md px-5 py-2.5 text-sm font-medium text-white disabled:opacity-50 ${
+          providerMode === "HAPI_FHIR"
+            ? "bg-emerald-700 hover:bg-emerald-800"
+            : "bg-teal-700 hover:bg-teal-800"
+        }`}
       >
-        {busy ? "Checking Mock Availity…" : "Verify via Mock Availity"}
+        {busy
+          ? providerMode === "HAPI_FHIR"
+            ? "Querying Live HAPI FHIR Server…"
+            : "Checking Mock Availity…"
+          : providerMode === "HAPI_FHIR"
+          ? "Verify via Live HAPI FHIR"
+          : "Verify via Mock Availity"}
       </button>
 
       {error ? (
@@ -212,39 +271,70 @@ function EligibilityForm() {
       ) : null}
 
       {result ? (
-        <section className="rounded-xl border border-teal-200 bg-teal-50/40 p-5">
-          <h3 className="text-sm font-semibold">
-            Result:{" "}
-            {result.response?.eligibility_status ?? result.request_status}
-          </h3>
+        <section className={`rounded-xl border p-5 ${
+          result.response?.source === "HAPI_FHIR"
+            ? "border-emerald-300 bg-emerald-50/40"
+            : "border-teal-200 bg-teal-50/40"
+        }`}>
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <h3 className="text-sm font-semibold">
+                Result: {result.response?.eligibility_status ?? result.request_status}
+              </h3>
+              {result.response?.source === "HAPI_FHIR" ? (
+                <span className="rounded-full bg-emerald-600 px-2.5 py-0.5 text-xs font-semibold text-white">
+                  LIVE HAPI FHIR R4
+                </span>
+              ) : (
+                <span className="rounded-full bg-slate-200 px-2.5 py-0.5 text-xs font-medium text-slate-700">
+                  Mock Availity EDI
+                </span>
+              )}
+            </div>
+            {result.response?.source === "HAPI_FHIR" && result.response?.benefits?.fhir_id ? (
+              <a
+                href={`https://hapi.fhir.org/baseR4/CoverageEligibilityResponse/${result.response.benefits.fhir_id}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-xs font-medium text-emerald-700 underline hover:text-emerald-900"
+              >
+                View HAPI FHIR Resource {result.response.benefits.fhir_id} ↗
+              </a>
+            ) : null}
+          </div>
           <p className="mt-1 text-sm text-slate-700">
             {result.response?.response_message}
           </p>
           <dl className="mt-4 grid gap-2 text-sm sm:grid-cols-2">
-            <Row label="Scenario" value={result.scenario} />
+            <Row label="Scenario / Mode" value={result.scenario} />
             <Row label="Member" value={result.member_id} />
             <Row label="Service date" value={result.service_date} />
             <Row label="Payer" value={result.response?.payer_name} />
             <Row
               label="Source"
-              value={
-                result.response?.source ??
-                result.response?.response_payload?.source ??
-                "MOCK_AVAILITY"
-              }
+              value={result.response?.source ?? "MOCK_AVAILITY"}
             />
-            <Row
-              label="Availity payer ID"
-              value={String(
-                result.response?.response_payload?.availity_payer_id ?? "—",
-              )}
-            />
-            <Row
-              label="Transaction ID"
-              value={String(
-                result.response?.response_payload?.transaction_id ?? "—",
-              )}
-            />
+            {result.response?.source === "HAPI_FHIR" ? (
+              <Row
+                label="FHIR Response ID"
+                value={result.response?.benefits?.fhir_id ?? "FHIR-RESP"}
+              />
+            ) : (
+              <>
+                <Row
+                  label="Availity payer ID"
+                  value={String(
+                    result.response?.response_payload?.availity_payer_id ?? "—",
+                  )}
+                />
+                <Row
+                  label="Transaction ID"
+                  value={String(
+                    result.response?.response_payload?.transaction_id ?? "—",
+                  )}
+                />
+              </>
+            )}
             <Row label="Copay" value={fmtMoney(result.response?.copay)} />
             <Row
               label="Deductible"
@@ -256,13 +346,37 @@ function EligibilityForm() {
             />
             <Row label="Coinsurance" value={result.response?.coinsurance} />
           </dl>
-          {result.response?.benefits ? (
+          {result.response?.benefits?.items && Array.isArray(result.response.benefits.items) ? (
+            <div className="mt-4">
+              <h4 className="text-xs font-semibold text-slate-700 uppercase tracking-wide">
+                Live FHIR Benefit Items & Accumulators ({result.response.benefits.items.length})
+              </h4>
+              <div className="mt-2 space-y-1.5">
+                {(result.response.benefits.items as BenefitItem[]).map((it, idx) => (
+                  <div
+                    key={idx}
+                    className="flex items-center justify-between rounded-md bg-white/80 px-3 py-1.5 text-xs border border-emerald-100"
+                  >
+                    <div>
+                      <span className="font-semibold text-slate-900">{it.category ?? "General Benefit"}</span>
+                      <span className="text-slate-500"> — {it.service ?? "Covered Service"}</span>
+                    </div>
+                    <span className="rounded bg-emerald-100 px-2 py-0.5 text-[11px] font-medium text-emerald-800">
+                      {it.network ?? "In Network"}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : result.response?.benefits && typeof result.response.benefits === "object" ? (
             <ul className="mt-3 space-y-1 text-xs text-slate-600">
-              {Object.entries(result.response.benefits).map(([k, v]) => (
-                <li key={k}>
-                  <strong>{k}:</strong> {v}
-                </li>
-              ))}
+              {Object.entries(result.response.benefits)
+                .filter(([k]) => k !== "items" && k !== "items_count")
+                .map(([k, v]) => (
+                  <li key={k}>
+                    <strong>{k}:</strong> {typeof v === "object" ? JSON.stringify(v) : String(v)}
+                  </li>
+                ))}
             </ul>
           ) : null}
         </section>

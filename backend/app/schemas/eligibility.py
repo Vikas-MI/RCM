@@ -13,6 +13,7 @@ class EligibilityVerifyIn(BaseModel):
     encounter_id: UUID | None = None
     service_date: date
     scenario: str = "ACTIVE"
+    provider: str = "HAPI_FHIR"  # "HAPI_FHIR" | "MOCK_AVAILITY"
 
 
 class EligibilityResponseOut(ORMModel):

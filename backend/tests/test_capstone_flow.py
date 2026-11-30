@@ -141,3 +141,59 @@ def test_capstone_live_documents_sync():
     hapi_doc = next((d for d in docs_data["items"] if d.get("source") == "HAPI_FHIR"), None)
     assert hapi_doc is not None
 
+
+def test_capstone_live_eligibility_verification():
+    """Verify live HAPI FHIR CoverageEligibilityResponse verification flow."""
+    # Find a patient and policy
+    patients_res = client.get("/api/patients")
+    assert patients_res.status_code == 200
+    patients = patients_res.json()["items"]
+    assert len(patients) > 0
+    patient = patients[0]
+
+    policies_res = client.get("/api/insurance")
+    assert policies_res.status_code == 200
+    policies = policies_res.json()["items"]
+    policy = next((p for p in policies if p["patient_id"] == patient["id"]), None)
+    if not policy and policies:
+        policy = policies[0]
+        patient_id = policy["patient_id"]
+    else:
+        patient_id = patient["id"]
+
+    verify_res = client.post(
+        "/api/eligibility/verify",
+        json={
+            "patient_id": patient_id,
+            "insurance_policy_id": policy["id"],
+            "service_date": "2026-11-30",
+            "provider": "HAPI_FHIR",
+        },
+    )
+    assert verify_res.status_code == 200
+    data = verify_res.json()
+    assert data["scenario"] == "HAPI_FHIR"
+    assert data["response"]["source"] == "HAPI_FHIR"
+    assert data["request_status"] == "ACTIVE"
+    assert data["response"]["eligibility_status"] == "ACTIVE"
+
+
+def test_capstone_live_policy_corpus_and_rag():
+    """Verify live HAPI FHIR PlanDefinition ingestion in Policy Copilot corpus and RAG."""
+    corpus_res = client.get("/api/policy/corpus")
+    assert corpus_res.status_code == 200
+    corpus_data = corpus_res.json()
+    assert len(corpus_data["chunks"]) > 0
+    fhir_chunk = next((c for c in corpus_data["chunks"] if c.get("source") == "LIVE_HAPI_FHIR"), None)
+    assert fhir_chunk is not None
+    assert "url" in fhir_chunk
+
+    ask_res = client.post(
+        "/api/policy/ask",
+        json={"question": "What is the routine child visit care plan?", "top_k": 3},
+    )
+    assert ask_res.status_code == 200
+    ask_data = ask_res.json()
+    assert len(ask_data["citations"]) > 0
+    assert any(c.get("source") == "LIVE_HAPI_FHIR" for c in ask_data["citations"])
+

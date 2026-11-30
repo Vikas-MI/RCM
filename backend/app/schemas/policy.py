@@ -13,6 +13,8 @@ class PolicyCitation(BaseModel):
     category: str
     score: float
     snippet: str
+    source: str = "CMS_MEDICARE"
+    url: str | None = None
 
 
 class PolicyAskOut(BaseModel):
