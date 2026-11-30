@@ -21,7 +21,9 @@ class Settings(BaseSettings):
     )
 
     hapi_fhir_base_url: str = "https://hapi.fhir.org/baseR4"
-    cors_origins: str = "http://localhost:3005,http://localhost:3000,http://localhost:3001,http://localhost:3002"
+    cors_origins: str = (
+        "http://192.168.1.191:3005,http://localhost:3005,http://localhost:3000,http://192.168.1.191:3000"
+    )
 
     @property
     def cors_origin_list(self) -> list[str]:
