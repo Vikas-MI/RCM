@@ -68,8 +68,8 @@ export default function DashboardPage() {
         setMetrics(m);
         setHealth(h);
         setIntegrations(i);
-      } catch {
-        /* API down */
+      } catch (err) {
+        console.error("Dashboard fetch error:", err, "API_BASE:", API_BASE);
       }
     })();
   }, []);
