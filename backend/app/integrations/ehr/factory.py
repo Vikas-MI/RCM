@@ -16,7 +16,7 @@ def get_ehr_adapter(source: str = "mock") -> EHRAdapter:
         # HAPI adapter falls back to mock bundles when offline / mock mode
         return HAPIFHIRAdapter()
     if key == "epic":
-        return EpicFHIRAdapter(use_mock=True)
+        return EpicFHIRAdapter()
     if key == "oracle":
         return OracleFHIRAdapter(use_mock=True)
     raise ValueError(f"Unknown EHR source '{source}'. Use one of {VALID_SOURCES}")

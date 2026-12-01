@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
 import { ModuleGuide } from "@/components/learn/ModuleGuide";
 import { GUIDES } from "@/components/learn/guideContent";
@@ -53,45 +54,68 @@ export default function HistoryPage() {
     <AppShell activeHref="/history">
       <div className="space-y-6">
         <header>
-          <h2 className="text-2xl font-semibold">Eligibility History</h2>
-          <p className="mt-1 text-sm text-slate-600">
-            A diary of coverage checks you already ran.
+          <p className="text-xs font-bold uppercase tracking-wider text-teal-700">
+            Compliance &amp; Audit Trail
+          </p>
+          <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
+            Eligibility Verification History
+          </h2>
+          <p className="mt-1 text-sm text-slate-500">
+            Immutable PostgreSQL audit log of coverage inquiries, FHIR responses, and status transitions.
           </p>
         </header>
+
         <ModuleGuide {...GUIDES.history} />
 
         {loading ? (
-          <p className="text-sm text-slate-500">Loading…</p>
+          <div className="rounded-2xl border border-slate-200/80 bg-white p-8 text-center text-sm text-slate-500">
+            Loading verification history…
+          </div>
         ) : (
-          <>
+          <div className="space-y-6">
             <section>
-              <h3 className="mb-2 text-sm font-semibold">Status change log</h3>
+              <h3 className="mb-3 text-sm font-semibold text-slate-900">
+                Status Change Audit Log ({history.length})
+              </h3>
               <DataTable
                 headers={[
-                  "When",
+                  "Timestamp",
                   "Action",
                   "Previous",
-                  "Current",
+                  "Current Status",
                   "Patient",
                 ]}
                 empty={!history.length}
               >
                 {history.map((h) => (
-                  <tr key={h.id} className="hover:bg-slate-50">
-                    <td className="px-4 py-3 text-xs">
+                  <tr key={h.id} className="transition-colors hover:bg-teal-50/30">
+                    <td className="px-5 py-3.5 text-xs text-slate-500 tabular-nums">
                       {new Date(h.created_at).toLocaleString()}
                     </td>
-                    <td className="px-4 py-3">{h.action}</td>
-                    <td className="px-4 py-3">{h.previous_status ?? "—"}</td>
-                    <td className="px-4 py-3 font-medium">
-                      {h.current_status}
+                    <td className="px-5 py-3.5 font-mono text-xs font-medium text-slate-800">
+                      {h.action}
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-5 py-3.5 text-xs text-slate-500">
+                      {h.previous_status ?? "—"}
+                    </td>
+                    <td className="px-5 py-3.5">
+                      <span
+                        className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold ring-1 ring-inset ${
+                          h.current_status === "ACTIVE"
+                            ? "bg-emerald-50 text-emerald-700 ring-emerald-600/20"
+                            : "bg-slate-100 text-slate-700 ring-slate-600/15"
+                        }`}
+                      >
+                        {h.current_status}
+                      </span>
+                    </td>
+                    <td className="px-5 py-3.5">
                       <Link
                         href={`/patients/${h.patient_id}`}
-                        className="text-teal-700 hover:underline"
+                        className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold text-teal-700 transition-colors hover:bg-teal-50"
                       >
-                        Open
+                        <span>Chart</span>
+                        <ArrowUpRight className="h-3.5 w-3.5" />
                       </Link>
                     </td>
                   </tr>
@@ -100,37 +124,49 @@ export default function HistoryPage() {
             </section>
 
             <section>
-              <h3 className="mb-2 text-sm font-semibold">
-                All eligibility requests
+              <h3 className="mb-3 text-sm font-semibold text-slate-900">
+                All Eligibility Requests ({requests.length})
               </h3>
               <DataTable
                 headers={[
-                  "When",
+                  "Requested At",
                   "Status",
-                  "Scenario",
-                  "Member",
-                  "Service date",
+                  "Scenario / Source",
+                  "Member ID",
+                  "Service Date",
                 ]}
                 empty={!requests.length}
               >
                 {requests.map((r) => (
-                  <tr key={r.id} className="hover:bg-slate-50">
-                    <td className="px-4 py-3 text-xs">
+                  <tr key={r.id} className="transition-colors hover:bg-teal-50/30">
+                    <td className="px-5 py-3.5 text-xs text-slate-500 tabular-nums">
                       {new Date(r.requested_at).toLocaleString()}
                     </td>
-                    <td className="px-4 py-3 font-medium">
-                      {r.request_status}
+                    <td className="px-5 py-3.5">
+                      <span
+                        className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold ring-1 ring-inset ${
+                          r.request_status === "ACTIVE"
+                            ? "bg-emerald-50 text-emerald-700 ring-emerald-600/20"
+                            : "bg-slate-100 text-slate-700 ring-slate-600/15"
+                        }`}
+                      >
+                        {r.request_status}
+                      </span>
                     </td>
-                    <td className="px-4 py-3">{r.scenario}</td>
-                    <td className="px-4 py-3 font-mono text-xs">
+                    <td className="px-5 py-3.5 font-mono text-xs text-slate-700">
+                      {r.scenario}
+                    </td>
+                    <td className="px-5 py-3.5 font-mono text-xs text-slate-700">
                       {r.member_id}
                     </td>
-                    <td className="px-4 py-3">{r.service_date}</td>
+                    <td className="px-5 py-3.5 text-xs text-slate-600 tabular-nums">
+                      {r.service_date}
+                    </td>
                   </tr>
                 ))}
               </DataTable>
             </section>
-          </>
+          </div>
         )}
       </div>
     </AppShell>

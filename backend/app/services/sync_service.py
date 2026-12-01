@@ -13,8 +13,11 @@ from app.services import fhir_mapper as mapper
 
 def _source_label(ehr_source: str) -> str:
     key = (ehr_source or "mock").lower()
+    if key == "epic":
+        from app.integrations.ehr.epic_adapter import EpicFHIRAdapter
+
+        return "EPIC_FHIR" if EpicFHIRAdapter().is_live else "MOCK_EPIC"
     return {
-        "epic": "MOCK_EPIC",
         "oracle": "MOCK_ORACLE",
         "hapi": "HAPI_FHIR",
         "mock": "MOCK_FHIR",
@@ -129,10 +132,12 @@ def sync_encounters(
             created += 1
 
     # Ensure each synced patient has an encounter record in PostgreSQL
+    prefix = "epic" if label == "EPIC_FHIR" else "hapi"
+    enc_label = "Outpatient Consultation (Live Epic)" if label == "EPIC_FHIR" else "Outpatient Consultation (Live HAPI)"
     hapi_patients = db.scalars(select(Patient).where(Patient.source == label)).all()
     for p in hapi_patients:
         has_enc = db.scalar(select(Encounter).where(Encounter.patient_id == p.id))
-        ext_enc_id = f"enc-hapi-{p.external_ehr_patient_id}"
+        ext_enc_id = f"enc-{prefix}-{p.external_ehr_patient_id}"
         if not has_enc and ext_enc_id not in seen_enc_ids:
             seen_enc_ids.add(ext_enc_id)
             existing = db.scalar(
@@ -143,7 +148,7 @@ def sync_encounters(
                     Encounter(
                         patient_id=p.id,
                         external_ehr_encounter_id=ext_enc_id,
-                        encounter_type="Outpatient Consultation (Live HAPI)",
+                        encounter_type=enc_label,
                         encounter_status="finished",
                         encounter_class="AMB",
                         start_date=mapper._datetime("2026-03-10T10:00:00Z"),
@@ -232,10 +237,12 @@ def sync_coverage(
     if not default_payer:
         default_payer = db.scalar(select(Payer))
 
+    cov_prefix = "epic" if label == "EPIC_FHIR" else "hapi"
+    mbr_prefix = "EPIC" if label == "EPIC_FHIR" else "HAPI"
     hapi_patients = db.scalars(select(Patient).where(Patient.source == label)).all()
     for p in hapi_patients:
         has_cov = db.scalar(select(InsurancePolicy).where(InsurancePolicy.patient_id == p.id))
-        ext_cov_id = f"cov-hapi-{p.external_ehr_patient_id}"
+        ext_cov_id = f"cov-{cov_prefix}-{p.external_ehr_patient_id}"
         if not has_cov and default_payer and ext_cov_id not in seen_cov_ids:
             seen_cov_ids.add(ext_cov_id)
             existing = db.scalar(
@@ -246,9 +253,9 @@ def sync_coverage(
                     InsurancePolicy(
                         patient_id=p.id,
                         payer_id=default_payer.id,
-                        member_id=f"MBR-HAPI-{p.external_ehr_patient_id}",
-                        group_number="GRP-HAPI-2026",
-                        policy_number=f"POL-HAPI-{p.external_ehr_patient_id}",
+                        member_id=f"MBR-{mbr_prefix}-{p.external_ehr_patient_id[:12]}",
+                        group_number=f"GRP-{mbr_prefix}-2026",
+                        policy_number=f"POL-{mbr_prefix}-{p.external_ehr_patient_id[:12]}",
                         policy_type="commercial",
                         relationship_to_subscriber="self",
                         coverage_status="active",
@@ -274,11 +281,17 @@ def sync_coverage(
 def sync_all(
     db: Session, use_mock_only: bool = True, ehr_source: str = "epic"
 ) -> dict:
+    from app.integrations.ehr.epic_adapter import EpicFHIRAdapter
+
+    is_live_epic = ehr_source == "epic" and not use_mock_only and EpicFHIRAdapter().is_live
+    is_live_hapi = ehr_source == "hapi" and not use_mock_only
     res = {
         "ehr_source": ehr_source,
-        "mode": "MOCK" if use_mock_only or ehr_source in ("epic", "oracle", "mock") else "LIVE_ATTEMPT",
+        "mode": "LIVE" if (is_live_epic or is_live_hapi) else "MOCK",
         "disclaimer": (
-            "Simulated EHR sync — not live Epic, Oracle Health, or production HAPI credentials."
+            "Live EHR FHIR R4 synchronization."
+            if (is_live_epic or is_live_hapi)
+            else "Simulated EHR sync — not live Epic, Oracle Health, or production HAPI credentials."
         ),
         "patients": sync_patients(db, use_mock_only=use_mock_only, ehr_source=ehr_source),
         "encounters": sync_encounters(

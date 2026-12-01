@@ -20,7 +20,18 @@ class Settings(BaseSettings):
         "postgresql+psycopg://postgres:password@localhost:5432/smart_rcm_eligibility"
     )
 
-    hapi_fhir_base_url: str = "https://hapi.fhir.org/baseR4"
+    availity_client_id: str | None = None
+    availity_client_secret: str | None = None
+    availity_base_url: str = "https://api.availity.com/availity/v1"
+    epic_client_id: str | None = None
+    epic_client_secret: str | None = None
+    epic_fhir_base_url: str = "https://fhir.epic.com/interconnect-fhir-oauth/api/FHIR/R4"
+    epic_token_url: str = "https://fhir.epic.com/interconnect-fhir-oauth/oauth2/token"
+    epic_authorize_url: str = "https://fhir.epic.com/interconnect-fhir-oauth/oauth2/authorize"
+    epic_private_key_path: str = "keys/epic_private.pem"
+    epic_key_id: str = "epic-sandbox-rsa-1"
+    epic_jku_url: str | None = None
+    epic_redirect_uri: str = "http://192.168.1.191:8080/api/ehr/epic/oauth/callback"
     cors_origins: str = (
         "http://192.168.1.191:3005,http://localhost:3005,http://localhost:3000,http://192.168.1.191:3000"
     )

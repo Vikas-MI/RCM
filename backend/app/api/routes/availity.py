@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
+from app.integrations.eligibility.availity_live import AvailityLiveProvider
 from app.integrations.eligibility.availity_mock import MockAvailityProvider
 from app.schemas.eligibility import EligibilityRequestOut, EligibilityVerifyIn
 from app.services import eligibility_service, sync_service
@@ -51,10 +52,16 @@ def verify(body: EligibilityVerifyIn, db: Session = Depends(get_db)):
 
 @router.get("/status")
 def status():
+    live = AvailityLiveProvider().is_configured
     return {
-        "provider": "MOCK_AVAILITY",
-        "live": False,
-        "configured_credentials": False,
+        "provider": "AVAILITY_LIVE_API" if live else "MOCK_AVAILITY",
+        "live": live,
+        "configured_credentials": live,
         "transactions": ["270", "271"],
-        "disclaimer": _DISCLAIMER,
+        "api_base_url": AvailityLiveProvider().base_url if live else None,
+        "disclaimer": (
+            "Connected to Availity Developer Portal OAuth2 & Coverages API."
+            if live
+            else _DISCLAIMER
+        ),
     }

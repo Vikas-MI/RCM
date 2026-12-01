@@ -41,37 +41,50 @@ def health_check(
 
 @router.get("/integrations/status")
 def integrations_status(settings: Settings = Depends(get_settings)) -> dict:
+    from app.integrations.ehr.epic_adapter import EpicFHIRAdapter
+
+    epic_adapter = EpicFHIRAdapter()
+    epic_live = epic_adapter.is_live
+    availity_live = bool(
+        (settings.availity_client_id or "").strip()
+        and (settings.availity_client_secret or "").strip()
+    )
     return {
         "ehr": {
             "epic": {
-                "mode": "MOCK",
-                "live": False,
-                "note": "Mock Epic FHIR adapter — no Epic credentials",
+                "mode": "EPIC_FHIR_LIVE" if epic_live else ("CONFIGURED" if epic_adapter.is_configured else "MOCK"),
+                "live": epic_live,
+                "configured": epic_adapter.is_configured,
+                "base_url": settings.epic_fhir_base_url if epic_adapter.is_configured else None,
+                "note": (
+                    "Live Epic on FHIR R4 Sandbox connected."
+                    if epic_live
+                    else "Ready for EPIC_CLIENT_ID in backend/.env"
+                ),
             },
             "oracle_health": {
                 "mode": "MOCK",
                 "live": False,
                 "note": "Mock Oracle Health FHIR adapter — no Oracle credentials",
             },
-            "hapi_fhir": {
-                "mode": "LIVE_PUBLIC",
-                "base_url": settings.hapi_fhir_base_url,
-                "live": True,
-                "note": "Live public HAPI FHIR server (Patients, Encounters, Coverage, Claims, Documents, CoverageEligibilityResponse, PlanDefinition)",
-            },
         },
         "availity": {
-            "mode": "MOCK",
-            "live": False,
-            "enabled": False,
-            "active_provider": "MOCK_AVAILITY",
-            "note": "Availity payer directory + 270/271-style eligibility clearinghouse simulation.",
+            "mode": "AVAILITY_LIVE_API" if availity_live else "MOCK",
+            "live": availity_live,
+            "enabled": availity_live,
+            "active_provider": "AVAILITY_LIVE_API" if availity_live else "MOCK_AVAILITY",
+            "base_url": settings.availity_base_url if availity_live else None,
+            "note": (
+                "Live Availity Developer Portal OAuth2 + Coverages API connected."
+                if availity_live
+                else "Availity payer directory + 270/271-style eligibility clearinghouse simulation."
+            ),
         },
         "eligibility_provider": {
-            "active": "MOCK_AVAILITY",
-            "live_fhir": True,
+            "active": "AVAILITY_LIVE_API" if availity_live else "MOCK_AVAILITY",
+            "live_availity": availity_live,
             "status": "ready",
-            "note": "Live HAPI FHIR CoverageEligibilityResponse + Availity clearinghouse verification.",
+            "note": "Live Availity Coverages API v1 real-time eligibility verification.",
         },
         "document_intelligence": {
             "active": "MOCK_AZURE_DI",

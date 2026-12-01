@@ -21,8 +21,7 @@ logger = get_logger(__name__)
 
 class HAPIFHIRAdapter(EHRAdapter):
     def __init__(self, base_url: str | None = None, timeout: float = 15.0) -> None:
-        settings = get_settings()
-        self.base_url = (base_url or settings.hapi_fhir_base_url).rstrip("/")
+        self.base_url = (base_url or "https://hapi.fhir.org/baseR4").rstrip("/")
         self.timeout = timeout
 
     def _get(self, path: str, params: dict[str, Any] | None = None) -> dict[str, Any]:

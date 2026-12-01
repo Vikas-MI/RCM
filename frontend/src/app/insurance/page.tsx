@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
 import { ModuleGuide } from "@/components/learn/ModuleGuide";
 import { GUIDES } from "@/components/learn/guideContent";
@@ -42,47 +43,81 @@ export default function InsurancePage() {
   return (
     <AppShell activeHref="/insurance">
       <div className="space-y-6">
-        <header>
-          <h2 className="text-2xl font-semibold">Insurance</h2>
-          <p className="mt-1 text-sm text-slate-600">
-            Insurance-card details stored for each patient.
-          </p>
+        <header className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wider text-teal-700">
+              Subscriber Coverage
+            </p>
+            <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
+              Insurance Policies
+            </h2>
+            <p className="mt-1 text-sm text-slate-500">
+              Active HL7 FHIR Coverage cards and subscriber member identifiers stored in PostgreSQL.
+            </p>
+          </div>
+          <span className="text-xs font-medium text-slate-500 tabular-nums">
+            {items.length} polic{items.length === 1 ? "y" : "ies"}
+          </span>
         </header>
+
         <ModuleGuide {...GUIDES.insurance} />
+
         {loading ? (
-          <p className="text-sm text-slate-500">Loading…</p>
+          <div className="rounded-2xl border border-slate-200/80 bg-white p-8 text-center text-sm text-slate-500">
+            Loading insurance policies…
+          </div>
         ) : (
           <DataTable
             headers={[
               "Payer",
               "Member ID",
               "Status",
-              "Dates",
+              "Coverage Period",
               "Primary",
               "Patient",
             ]}
             empty={!items.length}
           >
             {items.map((p) => (
-              <tr key={p.id} className="hover:bg-slate-50">
-                <td className="px-4 py-3 font-medium">
+              <tr key={p.id} className="transition-colors hover:bg-teal-50/30">
+                <td className="px-5 py-3.5 font-semibold text-slate-900">
                   {p.payer_name ?? p.payer_id.slice(0, 8)}
                 </td>
-                <td className="px-4 py-3 font-mono text-xs">{p.member_id}</td>
-                <td className="px-4 py-3">{p.coverage_status}</td>
-                <td className="px-4 py-3 text-xs">
-                  {p.coverage_start_date ?? "?"} →{" "}
-                  {p.coverage_end_date ?? "open"}
+                <td className="px-5 py-3.5 font-mono text-xs text-slate-700">
+                  {p.member_id}
                 </td>
-                <td className="px-4 py-3">
-                  {p.is_primary ? "Yes" : "No"}
+                <td className="px-5 py-3.5">
+                  <span
+                    className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold uppercase ring-1 ring-inset ${
+                      p.coverage_status.toLowerCase() === "active"
+                        ? "bg-emerald-50 text-emerald-700 ring-emerald-600/20"
+                        : "bg-slate-100 text-slate-700 ring-slate-600/15"
+                    }`}
+                  >
+                    {p.coverage_status}
+                  </span>
                 </td>
-                <td className="px-4 py-3">
+                <td className="px-5 py-3.5 text-xs text-slate-600 tabular-nums">
+                  {p.coverage_start_date ?? "?"} → {p.coverage_end_date ?? "Open"}
+                </td>
+                <td className="px-5 py-3.5">
+                  <span
+                    className={`inline-flex rounded-md px-2 py-0.5 text-xs font-medium ${
+                      p.is_primary
+                        ? "bg-teal-50 text-teal-700"
+                        : "bg-slate-100 text-slate-600"
+                    }`}
+                  >
+                    {p.is_primary ? "Primary" : "Secondary"}
+                  </span>
+                </td>
+                <td className="px-5 py-3.5">
                   <Link
                     href={`/patients/${p.patient_id}`}
-                    className="text-teal-700 hover:underline"
+                    className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold text-teal-700 transition-colors hover:bg-teal-50"
                   >
-                    Open
+                    <span>Chart</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" />
                   </Link>
                 </td>
               </tr>

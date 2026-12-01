@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { RefreshCw } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
 import { ModuleGuide } from "@/components/learn/ModuleGuide";
 import { GUIDES } from "@/components/learn/guideContent";
@@ -61,7 +62,7 @@ export default function PayersPage() {
       method: "POST",
     });
     const data = await res.json();
-    setMsg(`✅ Availity Payer Mappings Synced: ${data.created ?? 0} created, ${data.existing ?? 0} active.`);
+    setMsg(`Availity Payer Mappings Synced: ${data.created ?? 0} created, ${data.existing ?? 0} active.`);
     await load();
   }
 
@@ -70,88 +71,126 @@ export default function PayersPage() {
   return (
     <AppShell activeHref="/payers">
       <div className="space-y-6">
-        <header className="flex flex-wrap items-end justify-between gap-3">
+        <header className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h2 className="text-2xl font-semibold">Payers & Clearinghouse ID Mapping</h2>
-            <p className="mt-1 text-sm text-slate-600">
-              Internal healthcare payers in Postgres mapped to Availity EDI clearinghouse payer identifiers.
+            <p className="text-xs font-bold uppercase tracking-wider text-teal-700">
+              Clearinghouse Routing
+            </p>
+            <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
+              Payers &amp; Clearinghouse ID Mapping
+            </h2>
+            <p className="mt-1 text-sm text-slate-500">
+              Internal healthcare payers in PostgreSQL mapped to Availity EDI clearinghouse payer identifiers.
             </p>
           </div>
           <button
             onClick={() => void syncAvailityMaps()}
-            className="rounded-md bg-teal-700 px-4 py-2 text-sm font-medium text-white hover:bg-teal-800 shadow-sm"
+            className="inline-flex items-center gap-2 rounded-xl bg-teal-600 px-4 py-2 text-sm font-medium text-white shadow-xs transition-all hover:bg-teal-700 active:scale-[0.99]"
           >
-            Sync Availity Mappings
+            <RefreshCw className="h-4 w-4" />
+            <span>Sync Availity Mappings</span>
           </button>
         </header>
+
         <ModuleGuide {...GUIDES.payers} />
-        {msg ? <p className="text-xs text-slate-600">{msg}</p> : null}
+
+        {msg ? (
+          <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 px-4 py-2.5 text-xs font-medium text-emerald-800">
+            {msg}
+          </div>
+        ) : null}
+
         {loading ? (
-          <p className="text-sm text-slate-500">Loading…</p>
+          <div className="rounded-2xl border border-slate-200/80 bg-white p-8 text-center text-sm text-slate-500">
+            Loading payer directory…
+          </div>
         ) : (
-          <>
-            <DataTable
-              headers={["Name", "Internal code", "Description", "Active"]}
-              empty={!items.length}
-            >
-              {items.map((p) => (
-                <tr key={p.id} className="hover:bg-slate-50">
-                  <td className="px-4 py-3 font-medium">{p.payer_name}</td>
-                  <td className="px-4 py-3 font-mono text-xs">{p.payer_code}</td>
-                  <td className="px-4 py-3 text-slate-600">
-                    {p.description ?? "—"}
-                  </td>
-                  <td className="px-4 py-3">{p.is_active ? "Yes" : "No"}</td>
-                </tr>
-              ))}
-            </DataTable>
-
+          <div className="space-y-6">
             <section>
-              <h3 className="mb-2 text-sm font-semibold">
-                Availity Payer Directory
+              <h3 className="mb-3 text-sm font-semibold text-slate-900">
+                Internal Healthcare Payers ({items.length})
               </h3>
               <DataTable
-                headers={["Availity payer ID", "Name", "Internal code"]}
-                empty={!availity.length}
+                headers={["Payer Name", "Internal Code", "Description", "Status"]}
+                empty={!items.length}
               >
-                {availity.map((a) => (
-                  <tr key={a.availity_payer_id} className="hover:bg-slate-50">
-                    <td className="px-4 py-3 font-mono text-xs">
-                      {a.availity_payer_id}
+                {items.map((p) => (
+                  <tr key={p.id} className="transition-colors hover:bg-teal-50/30">
+                    <td className="px-5 py-3.5 font-semibold text-slate-900">
+                      {p.payer_name}
                     </td>
-                    <td className="px-4 py-3">{a.payer_name}</td>
-                    <td className="px-4 py-3 font-mono text-xs">
-                      {a.internal_payer_code}
+                    <td className="px-5 py-3.5 font-mono text-xs text-slate-700">
+                      {p.payer_code}
+                    </td>
+                    <td className="px-5 py-3.5 text-slate-600">
+                      {p.description ?? "—"}
+                    </td>
+                    <td className="px-5 py-3.5">
+                      <span
+                        className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold ring-1 ring-inset ${
+                          p.is_active
+                            ? "bg-emerald-50 text-emerald-700 ring-emerald-600/20"
+                            : "bg-slate-100 text-slate-600 ring-slate-600/15"
+                        }`}
+                      >
+                        {p.is_active ? "Active" : "Inactive"}
+                      </span>
                     </td>
                   </tr>
                 ))}
               </DataTable>
             </section>
 
-            <section>
-              <h3 className="mb-2 text-sm font-semibold">
-                PostgreSQL Clearinghouse Mappings
-              </h3>
-              <DataTable
-                headers={["Availity / external ID", "Source", "Internal payer"]}
-                empty={!availityMaps.length}
-              >
-                {availityMaps.map((m) => (
-                  <tr key={m.id} className="hover:bg-slate-50">
-                    <td className="px-4 py-3 font-mono text-xs">
-                      {m.external_payer_identifier}
-                    </td>
-                    <td className="px-4 py-3 font-medium text-emerald-800">
-                      {m.mapping_source.replace("MOCK_", "")}
-                    </td>
-                    <td className="px-4 py-3 text-xs text-slate-500">
-                      {m.internal_payer_id.slice(0, 8)}…
-                    </td>
-                  </tr>
-                ))}
-              </DataTable>
-            </section>
-          </>
+            <div className="grid gap-6 lg:grid-cols-2">
+              <section>
+                <h3 className="mb-3 text-sm font-semibold text-slate-900">
+                  Availity Payer Directory
+                </h3>
+                <DataTable
+                  headers={["Availity Payer ID", "Name", "Internal Code"]}
+                  empty={!availity.length}
+                >
+                  {availity.map((a) => (
+                    <tr key={a.availity_payer_id} className="transition-colors hover:bg-teal-50/30">
+                      <td className="px-5 py-3.5 font-mono text-xs font-semibold text-teal-700">
+                        {a.availity_payer_id}
+                      </td>
+                      <td className="px-5 py-3.5 text-slate-800">{a.payer_name}</td>
+                      <td className="px-5 py-3.5 font-mono text-xs text-slate-500">
+                        {a.internal_payer_code}
+                      </td>
+                    </tr>
+                  ))}
+                </DataTable>
+              </section>
+
+              <section>
+                <h3 className="mb-3 text-sm font-semibold text-slate-900">
+                  PostgreSQL Clearinghouse Mappings
+                </h3>
+                <DataTable
+                  headers={["Availity / External ID", "Source", "Internal Payer"]}
+                  empty={!availityMaps.length}
+                >
+                  {availityMaps.map((m) => (
+                    <tr key={m.id} className="transition-colors hover:bg-teal-50/30">
+                      <td className="px-5 py-3.5 font-mono text-xs font-semibold text-slate-900">
+                        {m.external_payer_identifier}
+                      </td>
+                      <td className="px-5 py-3.5">
+                        <span className="inline-flex rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-600/20">
+                          {m.mapping_source.replace("MOCK_", "")}
+                        </span>
+                      </td>
+                      <td className="px-5 py-3.5 font-mono text-xs text-slate-500">
+                        {m.internal_payer_id.slice(0, 8)}…
+                      </td>
+                    </tr>
+                  ))}
+                </DataTable>
+              </section>
+            </div>
+          </div>
         )}
       </div>
     </AppShell>

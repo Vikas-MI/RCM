@@ -28,10 +28,14 @@ class Claim(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     payer_id: Mapped[Optional[UUID]] = mapped_column(
         PGUUID(as_uuid=True), ForeignKey("payers.id"), nullable=True
     )
+    # The ACTIVE eligibility check that was in place when the claim was submitted.
+    eligibility_request_id: Mapped[Optional[UUID]] = mapped_column(
+        PGUUID(as_uuid=True), ForeignKey("eligibility_requests.id"), nullable=True
+    )
     claim_number: Mapped[str] = mapped_column(String(64), unique=True, nullable=False)
     claim_status: Mapped[str] = mapped_column(
         String(32), default="submitted"
-    )  # draft | submitted | paid | denied | appealed
+    )  # submitted | denied | paid | appeal_submitted | appeal_lost
     service_date: Mapped[Optional[date]] = mapped_column(Date, nullable=True)
     cpt_codes: Mapped[Optional[list]] = mapped_column(JSONB, nullable=True)
     diagnosis_codes: Mapped[Optional[list]] = mapped_column(JSONB, nullable=True)
@@ -45,6 +49,27 @@ class Claim(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     payer: Mapped[Optional["Payer"]] = relationship()
     denials: Mapped[list["Denial"]] = relationship(back_populates="claim")
     appeals: Mapped[list["Appeal"]] = relationship(back_populates="claim")
+    status_events: Mapped[list["ClaimStatusEvent"]] = relationship(
+        back_populates="claim",
+        order_by="ClaimStatusEvent.created_at",
+        lazy="selectin",
+    )
+
+
+class ClaimStatusEvent(Base, UUIDPrimaryKeyMixin, TimestampMixin):
+    """Audit trail: every claim status change, newest last."""
+
+    __tablename__ = "claim_status_events"
+
+    claim_id: Mapped[UUID] = mapped_column(
+        PGUUID(as_uuid=True), ForeignKey("claims.id"), nullable=False, index=True
+    )
+    previous_status: Mapped[Optional[str]] = mapped_column(String(32), nullable=True)
+    new_status: Mapped[str] = mapped_column(String(32), nullable=False)
+    source: Mapped[str] = mapped_column(String(32), nullable=False)  # SUBMIT | X12_276 | APPEAL | OUTCOME
+    message: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+
+    claim: Mapped["Claim"] = relationship(back_populates="status_events")
 
 
 class Denial(Base, UUIDPrimaryKeyMixin, TimestampMixin):
@@ -83,6 +108,9 @@ class Appeal(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     policy_citations: Mapped[Optional[list]] = mapped_column(JSONB, nullable=True)
     ai_generated: Mapped[bool] = mapped_column(Boolean, default=True)
     submitted_at: Mapped[Optional[datetime]] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    outcome_at: Mapped[Optional[datetime]] = mapped_column(
         DateTime(timezone=True), nullable=True
     )
 

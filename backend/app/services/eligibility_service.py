@@ -8,6 +8,7 @@ from fastapi import HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session, joinedload
 
+from app.integrations.eligibility.availity_live import AvailityLiveProvider
 from app.integrations.eligibility.availity_mock import (
     MOCK_SCENARIOS,
     MockAvailityProvider,
@@ -31,7 +32,7 @@ def verify_eligibility(
     encounter_id: UUID | None,
     service_date,
     scenario: str = "ACTIVE",
-    provider: str = "HAPI_FHIR",
+    provider: str = "AVAILITY_LIVE",
 ) -> EligibilityRequest:
     patient = db.get(Patient, patient_id)
     if not patient:
@@ -58,7 +59,7 @@ def verify_eligibility(
         )
 
     scenario = (scenario or "ACTIVE").upper()
-    if scenario not in MOCK_SCENARIOS:
+    if scenario not in MOCK_SCENARIOS and scenario != "AVAILITY_LIVE":
         raise HTTPException(400, f"scenario must be one of {MOCK_SCENARIOS}")
 
     availity_payer_id = None
@@ -66,7 +67,7 @@ def verify_eligibility(
         mapping = db.scalar(
             select(PayerMapping).where(
                 PayerMapping.internal_payer_id == payer.id,
-                PayerMapping.mapping_source == "MOCK_AVAILITY",
+                PayerMapping.mapping_source.in_(["AVAILITY", "MOCK_AVAILITY"]),
                 PayerMapping.is_active.is_(True),
             )
         )
@@ -75,10 +76,21 @@ def verify_eligibility(
         )
 
     now = datetime.now(timezone.utc)
-    # Requirement: eligibility via Availity — we use MOCK Availity only
-    provider = MockAvailityProvider()
+    live_availity = AvailityLiveProvider()
+    use_live_availity = (
+        (provider or "").upper() in ("AVAILITY_LIVE", "LIVE_AVAILITY")
+        or (
+            live_availity.is_configured
+            and (provider or "").upper() != "MOCK_ONLY"
+            and scenario == "ACTIVE"
+        )
+    )
+
     payload = {
         "patient_id": str(patient_id),
+        "first_name": patient.first_name,
+        "last_name": patient.last_name,
+        "dob": patient.date_of_birth.isoformat() if patient.date_of_birth else None,
         "member_id": policy.member_id,
         "payer_id": payer.payer_code if payer else str(policy.payer_id),
         "payer_name": payer.payer_name if payer else None,
@@ -93,9 +105,25 @@ def verify_eligibility(
         "coverage_end_date": (
             policy.coverage_end_date.isoformat() if policy.coverage_end_date else None
         ),
-        "clearinghouse": "MOCK_AVAILITY",
+        "clearinghouse": "AVAILITY_LIVE_API" if use_live_availity else "MOCK_AVAILITY",
     }
-    result = provider.verify(payload)
+
+    if use_live_availity and live_availity.is_configured:
+        try:
+            result = live_availity.verify(payload)
+            source_label = "AVAILITY_LIVE_API"
+            action_label = "VERIFY_AVAILITY_LIVE"
+            stored_scenario = "AVAILITY_LIVE"
+        except Exception:
+            result = MockAvailityProvider().verify(payload)
+            source_label = "MOCK_AVAILITY"
+            action_label = "VERIFY_MOCK_AVAILITY"
+            stored_scenario = scenario
+    else:
+        result = MockAvailityProvider().verify(payload)
+        source_label = "MOCK_AVAILITY"
+        action_label = "VERIFY_MOCK_AVAILITY"
+        stored_scenario = scenario
 
     req = EligibilityRequest(
         patient_id=patient_id,
@@ -105,7 +133,7 @@ def verify_eligibility(
         member_id=policy.member_id,
         service_date=service_date,
         request_status=result["status"],
-        scenario=scenario,
+        scenario=stored_scenario,
         request_payload=payload,
         requested_at=now,
     )
@@ -125,7 +153,7 @@ def verify_eligibility(
         coinsurance=result.get("coinsurance"),
         benefits=result.get("benefits"),
         response_payload=result,
-        source="MOCK_AVAILITY",
+        source=source_label,
         response_message=result.get("message"),
         responded_at=now,
     )
@@ -137,11 +165,11 @@ def verify_eligibility(
             eligibility_request_id=req.id,
             previous_status=None,
             current_status=result["status"],
-            action="VERIFY_MOCK_AVAILITY",
+            action=action_label,
             details={
-                "scenario": scenario,
-                "source": "MOCK_AVAILITY",
-                "availity_payer_id": availity_payer_id,
+                "scenario": stored_scenario,
+                "source": source_label,
+                "availity_payer_id": result.get("availity_payer_id") or availity_payer_id,
                 "transaction_id": result.get("transaction_id"),
             },
         )

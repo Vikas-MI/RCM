@@ -39,7 +39,7 @@ export const GUIDES: Record<string, ModuleGuideProps> = {
     whyItMatters:
       "Almost everything else hangs off a patient: visits, insurance, bills, and eligibility checks.",
     howItWorks:
-      "Use “Sync Live HAPI FHIR” to pull real HL7 FHIR hospital records into this app. Click Open to see one person’s chart.",
+      "Use “Sync Live Epic FHIR Patients” to pull real HL7 FHIR R4 hospital records from Epic into this app. Click Chart to inspect any person’s record.",
     nextStep: {
       href: "/encounters",
       label: "Go to Encounters (visits)",
@@ -54,13 +54,13 @@ export const GUIDES: Record<string, ModuleGuideProps> = {
       {
         term: "EHR",
         meaning:
-          "Electronic Health Record — the hospital charting system. We connect live to the public HAPI FHIR server.",
+          "Electronic Health Record — the hospital charting system. We connect live to Epic on FHIR R4.",
       },
     ],
     mockNote:
-      "Connected live to public HAPI FHIR server (hapi.fhir.org/baseR4).",
+      "Connected live to Epic on FHIR R4 (fhir.epic.com).",
     demoTip:
-      "Click 'Sync Live HAPI FHIR Patients' → open Carlos Vega (14405) or any synced FHIR patient.",
+      "Click 'Sync Live Epic FHIR Patients' → open Camila Lopez or Derrick Lin.",
   },
   encounters: {
     title: "Encounters (visits)",
@@ -82,7 +82,7 @@ export const GUIDES: Record<string, ModuleGuideProps> = {
       },
     ],
     mockNote: "Visit dates and reasons are synthetic demo records.",
-    demoTip: "Notice visits linked back to patients — Ava’s MRI story starts from a visit date.",
+    demoTip: "Notice visits linked back to patients — Derrick Lin’s MRI story starts from a visit on Mar 10, 2026.",
   },
   insurance: {
     title: "Insurance policies",
@@ -107,8 +107,8 @@ export const GUIDES: Record<string, ModuleGuideProps> = {
         meaning: "The start and end of when the plan is active.",
       },
     ],
-    mockNote: "Payers and member IDs are fake (for example MEM-AVA-1001).",
-    demoTip: "Find Ava’s Acme Health policy — you will use it on the Eligibility screen.",
+    mockNote: "Payers and member IDs are fake and for learning only.",
+    demoTip: "Find Derrick Lin’s Acme Health policy — you will use it on the Eligibility screen.",
   },
   payers: {
     title: "Payers",
@@ -131,7 +131,7 @@ export const GUIDES: Record<string, ModuleGuideProps> = {
       },
     ],
     mockNote: "These are synthetic payers created for learning — not real insurers.",
-    demoTip: "Acme Health Insurance is the payer on Ava’s denied MRI claim.",
+    demoTip: "Acme Health Insurance is the payer on Derrick Lin’s denied MRI claim.",
   },
   eligibility: {
     title: "Eligibility verification",
@@ -163,9 +163,9 @@ export const GUIDES: Record<string, ModuleGuideProps> = {
       },
     ],
     mockNote:
-      "Verification queries live HAPI FHIR CoverageEligibilityResponse or Availity 270/271.",
+      "Verification queries live Availity Coverages API v1 (EDI 270/271).",
     demoTip:
-      "Choose Carlos Vega + MercyCare policy → click 'Verify via Live HAPI FHIR' to see live HL7 FHIR accumulators.",
+      "Choose Camila Lopez + scenario ACTIVE → click 'Verify via Availity API' to see the live Availity response.",
   },
   documents: {
     title: "Documents & OCR",
@@ -212,7 +212,7 @@ export const GUIDES: Record<string, ModuleGuideProps> = {
     nextStep: {
       href: "/claims",
       label: "Go to Claims",
-      reason: "See Ava’s denied MRI bill and draft an appeal.",
+      reason: "See Derrick Lin’s denied MRI bill and its draft appeal.",
     },
     terms: [
       {
@@ -243,7 +243,7 @@ export const GUIDES: Record<string, ModuleGuideProps> = {
     whyItMatters:
       "This is where clinics recover revenue after a “no.” Understanding denials is core RCM work.",
     howItWorks:
-      "Review demo claims. On Ava’s denied MRI claim, click Draft AI appeal to generate a letter that uses the Policy Copilot.",
+      "Follow the demo path: pick a patient’s encounter, add a procedure, verify eligibility (ACTIVE), submit the claim, then Track 276/277. The MRI claim (CPT 72148) comes back denied with CO-50. Its appeal is already drafted: review it, submit it, then record the payer’s decision.",
     nextStep: {
       href: "/assistant",
       label: "Go to Capstone AI",
@@ -272,7 +272,7 @@ export const GUIDES: Record<string, ModuleGuideProps> = {
     mockNote:
       "Claims, denial codes, and AI letters are demo-only. No real clearinghouse.",
     demoTip:
-      "Find CLM-2026-1001 (denied). Draft AI appeal and read the letter — it cites synthetic policies.",
+      "Open Derrick Lin’s denied MRI claim (CPT 72148, CO-50), read the drafted appeal (it cites synthetic policies), then click Submit Appeal. His office visit claim (CPT 99213) shows the paid path.",
   },
   assistant: {
     title: "Capstone AI assistant",
@@ -281,7 +281,7 @@ export const GUIDES: Record<string, ModuleGuideProps> = {
     whyItMatters:
       "Real RCM tools aim to reduce tab-hopping. Capstone shows how AI can sit on top of many modules.",
     howItWorks:
-      "Ask about Ava’s MRI denial. Watch which modules were used in the reply.",
+      "Ask about Derrick Lin’s MRI denial. Watch which modules were used in the reply.",
     nextStep: {
       href: "/history",
       label: "Go to History",
@@ -297,7 +297,7 @@ export const GUIDES: Record<string, ModuleGuideProps> = {
     mockNote:
       "The assistant only sees local demo data and synthetic policies. Not clinical or legal advice.",
     demoTip:
-      "Try: “Why was Ava's MRI claim denied and what policy supports an appeal?”",
+      "Try: “Why was Derrick Lin’s MRI claim denied and what policy supports an appeal?”",
   },
   history: {
     title: "Eligibility history",
@@ -320,6 +320,6 @@ export const GUIDES: Record<string, ModuleGuideProps> = {
     ],
     mockNote: "Only mock eligibility checks appear here.",
     demoTip:
-      "If this list is empty, go to Eligibility, run ACTIVE for Ava, then refresh.",
+      "If this list is empty, go to Eligibility, run ACTIVE for Derrick Lin, then refresh.",
   },
 };

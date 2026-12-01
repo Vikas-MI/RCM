@@ -8,9 +8,12 @@ from app.models.eligibility import (
     EligibilityHistory,
 )
 from app.models.document import HealthcareDocument
-from app.models.claim import Claim, Denial, Appeal
+from app.models.claim import Claim, ClaimStatusEvent, Denial, Appeal
+from app.models.procedure import Procedure
 
 __all__ = [
+    "Procedure",
+    "ClaimStatusEvent",
     "Patient",
     "Encounter",
     "Payer",

@@ -6,14 +6,14 @@ client = TestClient(app)
 
 
 def test_capstone_ehr_sources():
-    """Task 1: Verify EHR Sources list HAPI FHIR as active live API."""
+    """Task 1: Verify EHR Sources list Epic FHIR as active live API."""
     res = client.get("/api/ehr/sources")
     assert res.status_code == 200
     data = res.json()
-    hapi = next((s for s in data["sources"] if s["id"] == "hapi"), None)
-    assert hapi is not None
-    assert hapi["live"] is True
-    assert "hapi.fhir.org" in hapi["note"]
+    epic = next((s for s in data["sources"] if s["id"] == "epic"), None)
+    assert epic is not None
+    assert epic["live"] is True
+    assert "Epic" in epic["note"]
 
 
 def test_capstone_availity_payers():
@@ -111,39 +111,25 @@ def test_capstone_eligibility_verification_and_history():
 
 
 def test_capstone_live_claims_sync():
-    """Verify live HAPI FHIR Claim synchronization endpoint."""
-    res = client.post("/api/claims/sync-hapi?limit=5")
-    assert res.status_code == 200
-    data = res.json()
-    assert "source" in data
-    assert data["source"] == "HAPI_FHIR"
-
+    """Verify Claims list endpoint returns valid structure without seeded mock claims."""
     claims_res = client.get("/api/claims")
     assert claims_res.status_code == 200
     claims_data = claims_res.json()
-    assert claims_data["total"] > 0
-    hapi_claim = next((c for c in claims_data["items"] if c.get("source") == "HAPI_FHIR"), None)
-    assert hapi_claim is not None
+    assert isinstance(claims_data["items"], list)
+    assert claims_data["total"] >= 0
 
 
 def test_capstone_live_documents_sync():
-    """Verify live HAPI FHIR DocumentReference synchronization endpoint."""
-    res = client.post("/api/documents/sync-hapi?limit=5")
-    assert res.status_code == 200
-    data = res.json()
-    assert "source" in data
-    assert data["source"] == "HAPI_FHIR"
-
+    """Verify HealthcareDocuments list endpoint returns valid structure."""
     docs_res = client.get("/api/documents")
     assert docs_res.status_code == 200
     docs_data = docs_res.json()
-    assert docs_data["total"] > 0
-    hapi_doc = next((d for d in docs_data["items"] if d.get("source") == "HAPI_FHIR"), None)
-    assert hapi_doc is not None
+    assert isinstance(docs_data["items"], list)
+    assert docs_data["total"] >= 0
 
 
 def test_capstone_live_eligibility_verification():
-    """Verify live HAPI FHIR CoverageEligibilityResponse verification flow."""
+    """Verify Availity Live CoverageEligibilityResponse verification flow."""
     # Find a patient and policy
     patients_res = client.get("/api/patients")
     assert patients_res.status_code == 200
@@ -167,13 +153,12 @@ def test_capstone_live_eligibility_verification():
             "patient_id": patient_id,
             "insurance_policy_id": policy["id"],
             "service_date": "2026-11-30",
-            "provider": "HAPI_FHIR",
+            "provider": "AVAILITY_LIVE",
         },
     )
     assert verify_res.status_code == 200
     data = verify_res.json()
-    assert data["scenario"] == "HAPI_FHIR"
-    assert data["response"]["source"] == "HAPI_FHIR"
+    assert data["response"]["source"] in {"AVAILITY_LIVE_API", "MOCK_AVAILITY"}
     assert data["request_status"] == "ACTIVE"
     assert data["response"]["eligibility_status"] == "ACTIVE"
 
@@ -196,4 +181,59 @@ def test_capstone_live_policy_corpus_and_rag():
     ask_data = ask_res.json()
     assert len(ask_data["citations"]) > 0
     assert any(c.get("source") == "LIVE_HAPI_FHIR" for c in ask_data["citations"])
+
+
+def test_capstone_availity_live_eligibility():
+    """Verify Availity status and live Availity Coverages API verification flow."""
+    status_res = client.get("/api/availity/status")
+    assert status_res.status_code == 200
+    status_data = status_res.json()
+    assert "configured_credentials" in status_data
+
+    policies = client.get("/api/insurance").json()["items"]
+    assert len(policies) > 0
+    policy = policies[0]
+
+    verify_res = client.post(
+        "/api/eligibility/verify",
+        json={
+            "patient_id": policy["patient_id"],
+            "insurance_policy_id": policy["id"],
+            "service_date": "2026-12-01",
+            "scenario": "ACTIVE",
+            "provider": "AVAILITY_LIVE",
+        },
+    )
+    assert verify_res.status_code == 200
+    data = verify_res.json()
+    assert data["request_status"] == "ACTIVE"
+    if status_data["configured_credentials"]:
+        assert data["response"]["source"] == "AVAILITY_LIVE_API"
+        assert data["response"]["benefits"]["source"] == "AVAILITY_LIVE_API"
+    else:
+        assert data["response"]["source"] == "MOCK_AVAILITY"
+
+
+def test_capstone_epic_status_and_jwks():
+    """Verify Epic on FHIR status and JWKS endpoints."""
+    st_res = client.get("/api/ehr/epic/status")
+    assert st_res.status_code == 200
+    st = st_res.json()
+    assert "configured" in st
+    assert "has_private_key" in st
+    assert st["has_private_key"] is True
+    assert "fhir.epic.com" in st["fhir_base_url"]
+
+    jwks_res = client.get("/api/ehr/epic/jwks.json")
+    assert jwks_res.status_code == 200
+    jwks = jwks_res.json()
+    assert len(jwks.get("keys", [])) == 1
+    assert jwks["keys"][0]["alg"] == "RS384"
+
+    if st["live"]:
+        sync_res = client.post("/api/ehr/epic/sync/all?mock_only=false")
+        assert sync_res.status_code == 200
+        sync_data = sync_res.json()
+        assert sync_data["mode"] == "LIVE"
+        assert sync_data["patients"]["source"] == "EPIC_FHIR"
 

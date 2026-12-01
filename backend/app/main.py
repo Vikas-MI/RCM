@@ -18,6 +18,7 @@ from app.api.routes import (
     patients,
     payers,
     policy,
+    procedures,
 )
 from app.core.config import get_settings
 from app.core.database import Base, engine
@@ -72,4 +73,5 @@ app.include_router(availity.router, prefix="/api")
 app.include_router(documents.router, prefix="/api")
 app.include_router(policy.router, prefix="/api")
 app.include_router(claims.router, prefix="/api")
+app.include_router(procedures.router, prefix="/api")
 app.include_router(assistant.router, prefix="/api")
