@@ -50,6 +50,8 @@ const NAV_GROUPS: Array<{ title: string; items: NavItem[] }> = [
       { href: "/payers", label: "Payers", icon: Building2 },
       { href: "/eligibility", label: "Eligibility", icon: ShieldCheck },
       { href: "/claims", label: "Claims", icon: ClipboardCheck },
+      { href: "/denial-automation", label: "AI Claims & Denial Management", icon: Sparkles },
+      { href: "/rcm-studio", label: "AI Claims Studio", icon: ClipboardCheck },
       { href: "/history", label: "Eligibility History", icon: History },
     ],
   },
@@ -65,9 +67,11 @@ const NAV_GROUPS: Array<{ title: string; items: NavItem[] }> = [
 export function AppShell({
   children,
   activeHref,
+  fullWidth = false,
 }: {
   children: ReactNode;
   activeHref?: string;
+  fullWidth?: boolean;
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -242,7 +246,7 @@ export function AppShell({
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-6xl flex-1 p-4 md:p-8">
+        <main className={fullWidth ? "w-full flex-1 p-0" : "mx-auto w-full max-w-6xl flex-1 p-4 md:p-8"}>
           {children}
         </main>
 

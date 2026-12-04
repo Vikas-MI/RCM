@@ -27,3 +27,4 @@ __all__ = [
     "Denial",
     "Appeal",
 ]
+from app.models.denial_automation import DenialAutomationCase  # noqa: F401

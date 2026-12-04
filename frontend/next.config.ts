@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  serverExternalPackages: ["node:sqlite"],
   allowedDevOrigins: [
     "192.168.1.191:3005",
     "192.168.1.191",

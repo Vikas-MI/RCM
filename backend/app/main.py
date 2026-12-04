@@ -8,6 +8,7 @@ from app.api.routes import (
     availity,
     claims,
     dashboard,
+    denial_automation,
     documents,
     ehr,
     eligibility,
@@ -73,5 +74,6 @@ app.include_router(availity.router, prefix="/api")
 app.include_router(documents.router, prefix="/api")
 app.include_router(policy.router, prefix="/api")
 app.include_router(claims.router, prefix="/api")
+app.include_router(denial_automation.router, prefix="/api")
 app.include_router(procedures.router, prefix="/api")
 app.include_router(assistant.router, prefix="/api")
