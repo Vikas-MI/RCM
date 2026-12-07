@@ -224,9 +224,9 @@ export default function ClaimDetailWorkspace({
               )}
             </div>
             <div className="text-xs text-slate-500">
-              {String(patient.first_name)} {String(patient.last_name)} · DOB {String(patient.dob)} · {String(payer.name)} · Member{' '}
-              <span className="font-mono text-slate-700">{String(policy.member_id)}</span> · {String(claim.claim_format)} · DOS{' '}
-              <span className="font-mono">{String(claim.date_of_service)}</span>
+              {String(patient?.first_name || '')} {String(patient?.last_name || '')} · DOB {String(patient?.dob || 'N/A')} · {String(payer?.name || 'N/A')} · Member{' '}
+              <span className="font-mono text-slate-700">{String(policy?.member_id || 'N/A')}</span> · {String(claim?.claim_format || 'CMS-1500')} · DOS{' '}
+              <span className="font-mono">{String(claim?.date_of_service || '')}</span>
             </div>
           </div>
 
@@ -429,8 +429,8 @@ export default function ClaimDetailWorkspace({
                 </span>
               </div>
               <p className="text-xs text-slate-600 bg-slate-50 border border-slate-200/70 rounded p-3">
-                <span className="font-semibold text-slate-800">{String(provider.name)} ({String(provider.facility_name)}):</span>{' '}
-                {String(encounter.clinical_notes)}
+                <span className="font-semibold text-slate-800">{String(provider?.name || 'Attending Provider')} ({String(provider?.facility_name || 'Clinic')}):</span>{' '}
+                {String(encounter?.clinical_notes || 'No clinical notes recorded.')}
               </p>
               <div className="overflow-x-auto border border-slate-200 rounded">
                 <table className="w-full text-xs text-left">
@@ -461,7 +461,7 @@ export default function ClaimDetailWorkspace({
             </div>
 
             {/* Scrubbing Output */}
-            <div className="bg-white border border-slate-200 rounded-lg p-5 space-y-3">
+            <div className="hidden bg-white border border-slate-200 rounded-lg p-5 space-y-3">
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-semibold text-slate-900">13-Point Claim Scrubbing Engine</h3>
                 {latestScrub ? <StatusBadge status={Number(latestScrub.passed) === 1 ? 'passed' : 'failed'} /> : <span className="text-xs text-slate-400">Not scrubbed yet</span>}

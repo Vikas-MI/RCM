@@ -332,7 +332,7 @@ export default function CreateClaimWizard({
             </div>
           </div>
 
-          <form onSubmit={handleCreatePatient} className="bg-white border border-slate-200 rounded-lg p-5 space-y-3">
+          <form onSubmit={handleCreatePatient} className="hidden bg-white border border-slate-200 rounded-lg p-5 space-y-3">
             <h3 className="text-sm font-semibold text-slate-900">Or Create New Synthetic Patient</h3>
             <div className="grid grid-cols-2 gap-3 text-xs">
               <div>
@@ -398,7 +398,7 @@ export default function CreateClaimWizard({
                   ))}
                 </select>
               </div>
-              <div>
+              <div className="hidden">
                 <label className="block text-slate-600 mb-1">Secondary Insurance (Optional)</label>
                 <select value={secondaryPolicyId} onChange={(e) => setSecondaryPolicyId(e.target.value)} className="w-full px-3 py-2 border border-slate-300 rounded">
                   <option value="">None</option>
@@ -421,7 +421,7 @@ export default function CreateClaimWizard({
             </div>
           </div>
 
-          <form onSubmit={handleCreatePolicy} className="bg-white border border-slate-200 rounded-lg p-5 space-y-3">
+          <form onSubmit={handleCreatePolicy} className="hidden bg-white border border-slate-200 rounded-lg p-5 space-y-3">
             <h3 className="text-sm font-semibold text-slate-900">Add Mock Insurance Policy</h3>
             <div className="grid grid-cols-2 gap-3 text-xs">
               <div>
@@ -511,7 +511,7 @@ export default function CreateClaimWizard({
                   {patientEncounters.length === 0 && <option value="">No encounters for patient — create one on the right</option>}
                   {patientEncounters.map((en) => (
                     <option key={String(en.id)} value={String(en.id)}>
-                      {String(en.encounter_code)} · {String(en.date_of_service)} · {String(en.primary_diagnosis)}
+                      {String(en.encounter_code)} {String(en.date_of_service)} — {String(en.clinical_notes || en.primary_diagnosis)}
                     </option>
                   ))}
                 </select>
@@ -528,7 +528,7 @@ export default function CreateClaimWizard({
             </div>
           </div>
 
-          <form onSubmit={handleCreateEncounter} className="bg-white border border-slate-200 rounded-lg p-5 space-y-3">
+          <form onSubmit={handleCreateEncounter} className="hidden bg-white border border-slate-200 rounded-lg p-5 space-y-3">
             <h3 className="text-sm font-semibold text-slate-900">Create Clinical Encounter</h3>
             <div className="grid grid-cols-2 gap-3 text-xs">
               <div>
@@ -787,7 +787,7 @@ export default function CreateClaimWizard({
                 </div>
               </div>
 
-              <div className="divide-y divide-slate-200 border border-slate-200 rounded-md text-xs">
+              <div className="hidden divide-y divide-slate-200 border border-slate-200 rounded-md text-xs">
                 {scrubResult.checks.map((chk, idx) => (
                   <div key={idx} className="p-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                     <div>

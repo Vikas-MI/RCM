@@ -50,17 +50,17 @@ type InternalTab =
 
 const INTERNAL_TABS: Array<{ id: InternalTab; label: string; icon: React.ComponentType<{ className?: string }> }> = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
-  { id: 'scenarios', label: 'Scenario Center', icon: PlaySquare },
   { id: 'claims', label: 'Claims', icon: FileText },
-  { id: 'create', label: 'Create Claim', icon: FilePlus },
+  // { id: 'create', label: 'Create Claim', icon: FilePlus },
   { id: 'documents', label: 'Documents', icon: FolderOpen },
   { id: 'denials', label: 'Denial Workbench', icon: AlertTriangle },
   { id: 'appeals', label: 'AI Appeal Center', icon: Sparkles },
   { id: 'review', label: 'Human Review', icon: CheckSquare },
   { id: 'submissions', label: 'Submission Tracking', icon: Send },
   { id: 'payments', label: 'Payment & Recovery', icon: DollarSign },
-  { id: 'audit', label: 'Audit Trail', icon: History },
-  { id: 'config', label: 'Configuration', icon: Settings },
+  // { id: 'audit', label: 'Audit Trail', icon: History },
+  // { id: 'config', label: 'Configuration', icon: Settings },
+  { id: 'scenarios', label: 'Scenario Center', icon: PlaySquare },
 ];
 
 export default function RcmWorkspace() {

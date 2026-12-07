@@ -50,18 +50,18 @@ const NAV_GROUPS: Array<{ title: string; items: NavItem[] }> = [
       { href: "/payers", label: "Payers", icon: Building2 },
       { href: "/eligibility", label: "Eligibility", icon: ShieldCheck },
       { href: "/claims", label: "Claims", icon: ClipboardCheck },
-      { href: "/denial-automation", label: "AI Claims & Denial Management", icon: Sparkles },
+      // { href: "/denial-automation", label: "AI Claims & Denial Management", icon: Sparkles },
       { href: "/rcm-studio", label: "AI Claims Studio", icon: ClipboardCheck },
       { href: "/history", label: "Eligibility History", icon: History },
     ],
   },
-  {
-    title: "Intelligence",
-    items: [
-      { href: "/policy", label: "Policy Copilot", icon: Scale },
-      { href: "/assistant", label: "Capstone AI", icon: Sparkles },
-    ],
-  },
+  // {
+  //   title: "Intelligence",
+  //   items: [
+  //     { href: "/policy", label: "Policy Copilot", icon: Scale },
+  //     { href: "/assistant", label: "Capstone AI", icon: Sparkles },
+  //   ],
+  // },
 ];
 
 export function AppShell({

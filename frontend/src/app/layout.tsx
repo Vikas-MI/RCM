@@ -21,7 +21,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" data-scroll-behavior="smooth" className="h-full antialiased">
-      <body className="min-h-full flex flex-col font-sans bg-[#f6f8fb] text-slate-900 selection:bg-teal-100 selection:text-teal-900">
+      <body suppressHydrationWarning className="min-h-full flex flex-col font-sans bg-[#f6f8fb] text-slate-900 selection:bg-teal-100 selection:text-teal-900">
         {children}
       </body>
     </html>

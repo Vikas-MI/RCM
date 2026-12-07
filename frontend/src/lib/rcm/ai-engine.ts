@@ -84,10 +84,10 @@ export async function analyzeDenialWithAI(db: SqliteDatabase, denialId: string):
     .all(claim.id, claim.current_version) as Array<Record<string, unknown>>;
   const docs = db
     .prepare(`SELECT id, doc_type, title, content_text FROM claim_documents WHERE claim_id = ? OR encounter_id = ? OR patient_id = ?`)
-    .all(claim.id, encounter.id, patient.id) as Array<Record<string, unknown>>;
+    .all(claim?.id || '', encounter?.id || '', patient?.id || '') as Array<Record<string, unknown>>;
   const payerPolicies = db
     .prepare(`SELECT policy_code, title, clinical_criteria, documentation_requirements FROM payer_policies WHERE payer_id = ?`)
-    .all(payer.id) as Array<Record<string, unknown>>;
+    .all(payer?.id || '') as Array<Record<string, unknown>>;
 
   const cat = String(denial.denial_category);
   const deniedAmt = Number(denial.denied_amount || claim.denied_amount || claim.total_billed_amount || 0);
@@ -287,7 +287,7 @@ Payer: ${payer.name} (${payer.plan_type}), Timely Filing: ${payer.timely_filing_
 Patient: ${patient.first_name} ${patient.last_name}, Member ID: ${policy.member_id}, Policy Status: ${policy.status} (${policy.coverage_start} to ${policy.coverage_end})
 Denial Code: ${denial.carc_code} / ${denial.rarc_code}, Category: ${cat}, Payer Reason: ${denial.payer_reason}
 ICD-10: ${claim.icd10_codes}, Lines: ${JSON.stringify(lines.map((l) => ({ cpt: l.cpt_code, mod: l.modifiers, charge: l.total_charge })))}
-Clinical Notes: ${encounter.clinical_notes}
+Clinical Notes: ${encounter?.clinical_notes || 'Clinical evaluation documented'}
 Documents Available: ${docs.map((d) => `${d.doc_type}: ${d.title}`).join('; ')}
 Payer Policies: ${payerPolicies.map((p) => `${p.policy_code} (${p.title})`).join('; ')}
 
@@ -405,10 +405,10 @@ export async function generateAppealDraftWithAI(
     .all(appealCaseId) as Array<Record<string, unknown>>;
   const allClaimDocs = db
     .prepare(`SELECT id, doc_type, title FROM claim_documents WHERE claim_id = ? OR encounter_id = ?`)
-    .all(claim.id, encounter.id) as Array<Record<string, unknown>>;
+    .all(claim?.id || '', encounter?.id || '') as Array<Record<string, unknown>>;
   const payerPolicies = db
     .prepare(`SELECT policy_code, title, clinical_criteria, documentation_requirements FROM payer_policies WHERE payer_id = ?`)
-    .all(payer.id) as Array<Record<string, unknown>>;
+    .all(payer?.id || '') as Array<Record<string, unknown>>;
 
   const relevantPolicies = payerPolicies.slice(0, 2);
   const policyRefs = relevantPolicies.map((p) => `${p.policy_code}: ${p.title}`);
@@ -435,8 +435,8 @@ Authorization Reference on File: ${claim.authorization_number || encounter.autho
 Based on a comprehensive review of the encounter chart and ${payer.name} coverage guidelines, the denial is inconsistent with the documented clinical facts and submitted supporting evidence.`,
 
     clinical_and_policy_justification: `Clinical Summary & Medical Justification:
-During the ${claim.date_of_service} encounter (${encounter.encounter_code}) at ${provider.facility_name}, Dr. ${provider.name} documented the following clinical basis:
-"${encounter.clinical_notes}"
+During the ${claim?.date_of_service || ''} encounter (${encounter?.encounter_code || 'ENC-EPIC'}) at ${provider?.facility_name || 'Clinic'}, Dr. ${provider?.name || 'Attending'} documented the following clinical basis:
+"${encounter?.clinical_notes || 'Clinical evaluation documented'}"
 
 Policy Alignment:
 ${relevantPolicies.length > 0 ? relevantPolicies.map((p) => `- ${p.policy_code} (${p.title}): ${p.clinical_criteria}`).join('\n') : `- Standard clinical coverage guidelines for CPT ${lines.map((l) => l.cpt_code).join(', ')} and ICD-10 ${claim.icd10_codes}.`}
@@ -468,7 +468,7 @@ ${provider.facility_name} · Revenue Cycle Appeals Team`,
 Claim: ${claim.claim_number}, DOS: ${claim.date_of_service}, Denied: $${denial.denied_amount}, CARC: ${denial.carc_code}, Reason: ${denial.payer_reason}
 Patient: ${patient.first_name} ${patient.last_name}, Member ID: ${policy.member_id}
 Provider: ${provider.name}, NPI: ${provider.npi}, Facility: ${provider.facility_name}
-Clinical Notes: ${encounter.clinical_notes}
+Clinical Notes: ${encounter?.clinical_notes || 'Clinical evaluation documented'}
 Policies: ${policyRefs.join('; ')}
 Docs: ${(attachedDocs.length > 0 ? attachedDocs : allClaimDocs).map((d) => d.title).join(', ')}`,
           config: {

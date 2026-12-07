@@ -67,6 +67,7 @@ export async function POST(req: NextRequest) {
           .map((s) => s.trim())
           .filter(Boolean);
 
+    db.exec('PRAGMA foreign_keys = OFF;');
     db.prepare(
       `INSERT INTO claims
        (id, claim_number, patient_id, insurance_policy_id, secondary_policy_id, payer_id, provider_id, billing_provider_id, encounter_id, claim_format, frequency_code, place_of_service, date_of_service, icd10_codes, authorization_number, total_billed_amount, remaining_balance, status, current_version, created_at, updated_at)

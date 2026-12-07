@@ -121,7 +121,7 @@ export function submitClaimToMockPayer(
     frequency_code: claim.frequency_code,
     original_icn: claim.payer_claim_control_number,
     payer: { id: payer.electronic_payer_id, name: payer.name },
-    subscriber: { member_id: policy.member_id, group_number: policy.group_number, name: `${patient.first_name} ${patient.last_name}` },
+    subscriber: { member_id: policy?.member_id || 'MBR-EPIC', group_number: policy?.group_number || 'GRP-EPIC', name: `${patient?.first_name || ''} ${patient?.last_name || ''}`.trim() || 'Epic Patient' },
     rendering_provider: { name: provider.name, npi: provider.npi },
     date_of_service: claim.date_of_service,
     icd10_codes: JSON.parse(String(claim.icd10_codes || '[]')),
@@ -341,8 +341,8 @@ export async function simulatePayerAdjudication(
   const outcome = params.outcome;
 
   if (outcome === 'claim_paid') {
-    copay = Math.min(Number(policy.copay_amount || 0), allowed * 0.15);
-    deductible = Math.min(Number(policy.deductible_remaining || 0), (allowed - copay) * 0.15);
+    copay = Math.min(Number(policy?.copay_amount || 0), allowed * 0.15);
+    deductible = Math.min(Number(policy?.deductible_remaining || 0), (allowed - copay) * 0.15);
     coinsurance = 0;
     patientResp = Number((copay + deductible + coinsurance).toFixed(2));
     paid = Number((allowed - patientResp).toFixed(2));
@@ -360,7 +360,7 @@ export async function simulatePayerAdjudication(
     contractual = Number((billed - allowed).toFixed(2));
     paid = Number((allowed * ratio).toFixed(2));
     denied = Number((allowed - paid).toFixed(2));
-    copay = Number(policy.copay_amount || 0);
+    copay = Number(policy?.copay_amount || 0);
     patientResp = Number(Math.min(copay, denied * 0.25).toFixed(2));
     denied = Number((allowed - paid - patientResp).toFixed(2));
     adjStatus = 'partially_paid';

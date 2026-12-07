@@ -20,6 +20,26 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const { action, scenario_id } = body as { action: string; scenario_id?: string };
 
+    if (action === 'clear_all') {
+      const tables = [
+        'retry_history', 'payer_responses', 'submission_attempts', 'human_reviews',
+        'appeal_evidence', 'appeal_drafts', 'appeal_cases', 'corrected_claims',
+        'denial_analyses', 'denials', 'document_extractions', 'claim_documents',
+        'payments', 'adjustments', 'reconciliation_records', 'ai_processing_logs',
+        'audit_logs', 'claim_timeline_events', 'adjudications', 'remittance_advice',
+        'payer_acknowledgments', 'claim_submissions', 'claim_validations',
+        'claim_line_items', 'claim_versions', 'claims',
+      ];
+      for (const t of tables) {
+        try {
+          db.prepare(`DELETE FROM ${t}`).run();
+        } catch {
+          // ignore
+        }
+      }
+      return NextResponse.json({ ok: true, cleared: true });
+    }
+
     if (action === 'run' && scenario_id) {
       const res = await runDemoScenario(db, scenario_id);
       return NextResponse.json(res);
