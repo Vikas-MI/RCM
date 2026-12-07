@@ -1,8 +1,9 @@
 'use client';
 
 import React, { useState } from 'react';
-import { ExternalLink, Play, RotateCcw, RefreshCw } from 'lucide-react';
+import { BookOpen, ExternalLink, Play, RotateCcw, RefreshCw, X } from 'lucide-react';
 import { StatusBadge, formatDateTime } from './StatusBadge';
+import { SCENARIO_GUIDES, ScenarioGuide } from './scenarioGuides';
 
 interface ScenarioRow {
   id: string;
@@ -28,6 +29,7 @@ export default function ScenarioCenter({ scenarios, onRefresh, onOpenClaim }: Sc
   const [busyId, setBusyId] = useState<string | null>(null);
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
   const [banner, setBanner] = useState<{ text: string; claimId?: string } | null>(null);
+  const [guideScenario, setGuideScenario] = useState<ScenarioGuide | null>(null);
 
   const categories = ['all', ...Array.from(new Set(scenarios.map((s) => s.category)))];
   const filtered = categoryFilter === 'all' ? scenarios : scenarios.filter((s) => s.category === categoryFilter);
@@ -195,6 +197,15 @@ export default function ScenarioCenter({ scenarios, onRefresh, onOpenClaim }: Sc
                       </button>
                     </>
                   )}
+                  {SCENARIO_GUIDES[s.scenario_number] && (
+                    <button
+                      onClick={() => setGuideScenario(SCENARIO_GUIDES[s.scenario_number])}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded hover:bg-slate-50 whitespace-nowrap shrink-0"
+                    >
+                      <BookOpen className="w-3 h-3" />
+                      Step-by-Step Guide
+                    </button>
+                  )}
                   <button
                     onClick={() => runScenario(s.id)}
                     disabled={isBusy}
@@ -209,6 +220,70 @@ export default function ScenarioCenter({ scenarios, onRefresh, onOpenClaim }: Sc
           );
         })}
       </div>
+
+      {guideScenario && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+          onClick={() => setGuideScenario(null)}
+        >
+          <div
+            className="bg-white border border-slate-200 rounded-xl shadow-xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-6 space-y-5"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-4 border-b border-slate-100 pb-4">
+              <div>
+                <div className="text-xs font-semibold uppercase tracking-wider text-teal-700">
+                  Scenario {String(guideScenario.scenarioNumber).padStart(2, '0')} · Manual Walkthrough
+                </div>
+                <h3 className="text-lg font-semibold text-slate-900 mt-0.5">{guideScenario.title}</h3>
+                <p className="text-xs text-slate-600 mt-1">{guideScenario.goal}</p>
+              </div>
+              <button
+                onClick={() => setGuideScenario(null)}
+                className="p-1.5 text-slate-400 hover:text-slate-600 rounded-md hover:bg-slate-100"
+                aria-label="Close guide"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div>
+              <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">
+                Sample Data to Enter
+              </h4>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-slate-50 border border-slate-200 rounded-lg p-3.5">
+                {guideScenario.sampleData.map((item) => (
+                  <div key={item.label} className="text-xs">
+                    <div className="font-medium text-slate-500">{item.label}</div>
+                    <div className="text-slate-900 font-medium mt-0.5">{item.value}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">
+                Step-by-Step Instructions
+              </h4>
+              <ol className="space-y-2">
+                {guideScenario.steps.map((step, idx) => (
+                  <li key={idx} className="flex items-start gap-2.5 text-xs text-slate-700 leading-relaxed">
+                    <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-teal-50 text-teal-700 font-semibold shrink-0 mt-0.5">
+                      {idx + 1}
+                    </span>
+                    <span>{step}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+
+            <div className="bg-teal-50 border border-teal-200 rounded-lg p-3.5">
+              <div className="text-xs font-semibold text-teal-800 mb-1">Presentation Script (Plain English)</div>
+              <p className="text-xs text-teal-900 leading-relaxed">&ldquo;{guideScenario.presentationScript}&rdquo;</p>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

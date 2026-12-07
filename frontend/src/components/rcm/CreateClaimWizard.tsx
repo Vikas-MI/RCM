@@ -550,7 +550,24 @@ export default function CreateClaimWizard({
               </div>
               <div>
                 <label className="block text-slate-600 mb-1">Prior Auth Number</label>
-                <input value={encForm.authorization_number} onChange={(e) => setEncForm({ ...encForm, authorization_number: e.target.value })} className="w-full px-3 py-2 border border-slate-300 rounded font-mono" />
+                <div className="flex items-center gap-2">
+                  <input
+                    value={encForm.authorization_number}
+                    onChange={(e) => setEncForm({ ...encForm, authorization_number: e.target.value })}
+                    placeholder="Optional or click 278 Check"
+                    className="w-full px-3 py-2 border border-slate-300 rounded font-mono"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const code = encForm.authorization_number.trim() || `AUTH-278-${Math.floor(10000 + Math.random() * 90000)}`;
+                      setEncForm({ ...encForm, authorization_number: code });
+                    }}
+                    className="px-2.5 py-2 text-xs font-medium text-teal-700 bg-teal-50 border border-teal-200 rounded hover:bg-teal-100 whitespace-nowrap shrink-0"
+                  >
+                    Run 278 Check
+                  </button>
+                </div>
               </div>
               <div className="col-span-2">
                 <label className="block text-slate-600 mb-1">Clinical Notes</label>

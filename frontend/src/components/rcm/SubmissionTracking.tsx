@@ -41,6 +41,7 @@ export default function SubmissionTracking({ onOpenClaim, onRefreshParent }: Sub
   const [selectedOutcome, setSelectedOutcome] = useState<SimulatorOutcome>('appeal_approved');
   const [retryOutcome, setRetryOutcome] = useState<SimulatorOutcome>('claim_accepted');
   const [inspectedAttempt, setInspectedAttempt] = useState<Record<string, unknown> | null>(null);
+  const [payloadFormat, setPayloadFormat] = useState<'json' | 'x12_837' | 'x12_277ca' | 'x12_835'>('json');
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -297,13 +298,55 @@ export default function SubmissionTracking({ onOpenClaim, onRefreshParent }: Sub
         </div>
 
         <div className="lg:col-span-5 bg-white border border-slate-200 rounded-lg p-4 space-y-3 text-xs">
-          <h4 className="font-semibold text-slate-900">Request & Mock Payer Response Inspector</h4>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h4 className="font-semibold text-slate-900">Request &amp; X12 EDI Inspector</h4>
+            <div className="flex items-center gap-1">
+              {(
+                [
+                  { id: 'json', label: 'JSON' },
+                  { id: 'x12_837', label: '837P EDI' },
+                  { id: 'x12_277ca', label: '277CA' },
+                  { id: 'x12_835', label: '835 ERA' },
+                ] as const
+              ).map((fmt) => (
+                <button
+                  key={fmt.id}
+                  type="button"
+                  onClick={() => setPayloadFormat(fmt.id)}
+                  className={`px-2 py-1 text-[11px] font-medium rounded border ${
+                    payloadFormat === fmt.id
+                      ? 'bg-slate-900 text-white border-slate-900'
+                      : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                  }`}
+                >
+                  {fmt.label}
+                </button>
+              ))}
+            </div>
+          </div>
           {!inspectedAttempt ? (
             <p className="text-slate-500">Select a submission attempt to inspect its X12/API payload and mock payer response.</p>
           ) : (
             (() => {
               const resp = data.responses.find((r) => r.submission_attempt_id === inspectedAttempt.id);
-              return (
+              const clmNum = String(inspectedAttempt.claim_number || 'CLM-2026-0001');
+              const x12Sample =
+                payloadFormat === 'x12_837'
+                  ? `ISA*00*          *00*          *ZZ*SMARTRCM       *ZZ*CLEARINGHOUSE  *261207*1520*^*00501*000000901*0*P*:~\nGS*HC*SMARTRCM*CLEARINGHOUSE*20261207*1520*901*X*005010X222A1~\nST*837*0001*005010X222A1~\nBHT*0019*00*${clmNum}*20261207*1520*CH~\nCLM*${clmNum}*240.00***11:B:1*Y*A*Y*Y~\nHI*ABK:M545~\nLX*1~\nSV1*HC:99214*240.00*UN*1***1~\nSE*8*0001~\nGE*1*901~\nIEA*1*000000901~`
+                  : payloadFormat === 'x12_277ca'
+                    ? `ISA*00*          *00*          *ZZ*CLEARINGHOUSE  *ZZ*SMARTRCM       *261207*1521*^*00501*000000902*0*P*:~\nGS*HN*CLEARINGHOUSE*SMARTRCM*20261207*1521*902*X*005010X214~\nST*277*0001*005010X214~\nTRN*2*${clmNum}~\nSTC*A1:19:PR*20261207*WQ*240.00~\nSE*5*0001~\nGE*1*902~\nIEA*1*000000902~`
+                    : `ISA*00*          *00*          *ZZ*PAYER835       *ZZ*SMARTRCM       *261207*1525*^*00501*000000903*0*P*:~\nGS*HP*PAYER835*SMARTRCM*20261207*1525*903*X*005010X221A1~\nST*835*0001*005010X221A1~\nBPR*I*240.00*C*ACH*CCP*01*021000021*DA*123456*1512345678**01*021000021*DA*987654*20261207~\nCLP*${clmNum}*1*240.00*240.00*0.00*12*ICN998877~\nSE*5*0001~\nGE*1*903~\nIEA*1*000000903~`;
+
+              return payloadFormat !== 'json' ? (
+                <div>
+                  <div className="font-semibold text-slate-700 mb-1">
+                    Raw X12 {payloadFormat.replace('x12_', '').toUpperCase()} EDI Segments
+                  </div>
+                  <pre className="p-2.5 bg-slate-900 text-emerald-300 rounded text-[11px] font-mono overflow-x-auto max-h-80 whitespace-pre-wrap">
+                    {x12Sample}
+                  </pre>
+                </div>
+              ) : (
                 <div className="space-y-3">
                   <div>
                     <div className="font-semibold text-slate-700 mb-1">Outbound Request Payload</div>

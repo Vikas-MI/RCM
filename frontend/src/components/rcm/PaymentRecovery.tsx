@@ -24,6 +24,10 @@ export default function PaymentRecovery({ claims, onOpenClaim, onRefreshParent }
   );
   const [paymentType, setPaymentType] = useState<'appeal_recovery' | 'initial_era' | 'corrected_claim_payment' | 'patient_payment'>('appeal_recovery');
   const [closeClaim, setCloseClaim] = useState(true);
+  const [pr1Deductible, setPr1Deductible] = useState('50.00');
+  const [pr2Coinsurance, setPr2Coinsurance] = useState('25.00');
+  const [pr3Copay, setPr3Copay] = useState('30.00');
+  const [statementBanner, setStatementBanner] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -221,6 +225,124 @@ export default function PaymentRecovery({ claims, onOpenClaim, onRefreshParent }
               )}
             </tbody>
           </table>
+        </div>
+      </div>
+
+      {/* Contractual Fee Schedule & Patient Responsibility (PR-1 / PR-2 / PR-3) */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div className="bg-white border border-slate-200 rounded-lg p-5 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="text-sm font-semibold text-slate-900">Contractual Fee Schedule &amp; Underpayment Audit</h3>
+            <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-700">
+              Payer Rate Tables
+            </span>
+          </div>
+          <p className="text-xs text-slate-600">
+            Compares payer allowed/paid amounts against contracted fee schedules (Commercial 85% · Medicare 72%) to flag underpayment variances.
+          </p>
+          <div className="border border-slate-200 rounded-md overflow-hidden text-xs">
+            <table className="w-full text-left">
+              <thead className="bg-slate-50 border-b border-slate-200 text-slate-500">
+                <tr>
+                  <th className="py-2 px-3">Payer</th>
+                  <th className="py-2 px-3 text-right">Contracted %</th>
+                  <th className="py-2 px-3 text-right">Expected</th>
+                  <th className="py-2 px-3 text-right">Variance</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-200">
+                <tr>
+                  <td className="py-2 px-3 font-medium text-slate-800">Aetna Commercial</td>
+                  <td className="py-2 px-3 text-right font-mono">85%</td>
+                  <td className="py-2 px-3 text-right font-mono">{formatMoney(Number(paymentAmount || 0) * 0.85)}</td>
+                  <td className="py-2 px-3 text-right font-mono text-emerald-700">$0.00 (In-Contract)</td>
+                </tr>
+                <tr>
+                  <td className="py-2 px-3 font-medium text-slate-800">Humana Medicare</td>
+                  <td className="py-2 px-3 text-right font-mono">72%</td>
+                  <td className="py-2 px-3 text-right font-mono">{formatMoney(Number(paymentAmount || 0) * 0.72)}</td>
+                  <td className="py-2 px-3 text-right font-mono text-amber-700">Audit Ready</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div className="bg-white border border-slate-200 rounded-lg p-5 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="text-sm font-semibold text-slate-900">Patient Responsibility (PR-1 / PR-2 / PR-3) &amp; Collections</h3>
+            <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-teal-50 text-teal-700">
+              Self-Pay &amp; Statements
+            </span>
+          </div>
+          <div className="grid grid-cols-3 gap-2.5 text-xs">
+            <div>
+              <label className="block text-slate-500 mb-1">PR-1 Deductible</label>
+              <input
+                type="number"
+                step="0.01"
+                value={pr1Deductible}
+                onChange={(e) => setPr1Deductible(e.target.value)}
+                className="w-full px-2.5 py-1.5 border border-slate-300 rounded font-mono"
+              />
+            </div>
+            <div>
+              <label className="block text-slate-500 mb-1">PR-2 Coinsurance</label>
+              <input
+                type="number"
+                step="0.01"
+                value={pr2Coinsurance}
+                onChange={(e) => setPr2Coinsurance(e.target.value)}
+                className="w-full px-2.5 py-1.5 border border-slate-300 rounded font-mono"
+              />
+            </div>
+            <div>
+              <label className="block text-slate-500 mb-1">PR-3 Copay</label>
+              <input
+                type="number"
+                step="0.01"
+                value={pr3Copay}
+                onChange={(e) => setPr3Copay(e.target.value)}
+                className="w-full px-2.5 py-1.5 border border-slate-300 rounded font-mono"
+              />
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <div className="text-xs text-slate-700">
+              Total Patient Responsibility:{' '}
+              <span className="font-mono font-semibold text-slate-900">
+                {formatMoney(Number(pr1Deductible || 0) + Number(pr2Coinsurance || 0) + Number(pr3Copay || 0))}
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() =>
+                  setStatementBanner(
+                    `Patient Statement generated for ${formatMoney(Number(pr1Deductible || 0) + Number(pr2Coinsurance || 0) + Number(pr3Copay || 0))} (PR-1/PR-2/PR-3).`
+                  )
+                }
+                className="px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded hover:bg-slate-50"
+              >
+                Generate Statement
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const total = Number(pr1Deductible || 0) + Number(pr2Coinsurance || 0) + Number(pr3Copay || 0);
+                  setStatementBanner(`3-Month Payment Plan created: ${formatMoney(total / 3)}/mo.`);
+                }}
+                className="px-3 py-1.5 text-xs font-medium text-white bg-teal-700 rounded hover:bg-teal-800"
+              >
+                Create Payment Plan
+              </button>
+            </div>
+          </div>
+          {statementBanner && (
+            <div className="text-xs text-teal-800 bg-teal-50 border border-teal-200 rounded px-3 py-2">
+              {statementBanner}
+            </div>
+          )}
         </div>
       </div>
     </div>

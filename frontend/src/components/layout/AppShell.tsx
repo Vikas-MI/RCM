@@ -39,8 +39,8 @@ const NAV_GROUPS: Array<{ title: string; items: NavItem[] }> = [
     title: "Clinical & EHR",
     items: [
       { href: "/patients", label: "Patients", icon: Users },
-      { href: "/encounters", label: "Encounters", icon: Stethoscope },
-      { href: "/insurance", label: "Insurance", icon: CreditCard },
+      // { href: "/encounters", label: "Encounters", icon: Stethoscope },
+      // { href: "/insurance", label: "Insurance", icon: CreditCard },
       { href: "/documents", label: "Documents", icon: FileText },
     ],
   },

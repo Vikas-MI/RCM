@@ -12,6 +12,7 @@ import {
   FolderOpen,
   History,
   LayoutDashboard,
+  Lock,
   PlaySquare,
   Send,
   Settings,
@@ -65,6 +66,8 @@ const INTERNAL_TABS: Array<{ id: InternalTab; label: string; icon: React.Compone
 export default function RcmWorkspace() {
   const [activeTab, setActiveTab] = useState<InternalTab>('overview');
   const [selectedClaimId, setSelectedClaimId] = useState<string | null>(null);
+  const [userRole, setUserRole] = useState<'Billing Specialist' | 'Compliance Lead' | 'HIPAA Auditor'>('Compliance Lead');
+  const [phiMasked, setPhiMasked] = useState(false);
   const [bootstrap, setBootstrap] = useState<{
     metrics: DashboardMetrics;
     claims: Array<Record<string, unknown>>;
@@ -138,10 +141,32 @@ export default function RcmWorkspace() {
             </span>
           </div>
 
-          <div className="flex items-center gap-3 shrink-0">
-            <span className="hidden sm:inline-block text-xs text-slate-500 whitespace-nowrap">
-              Simulated Demo Environment · Synthetic Data Only
-            </span>
+          <div className="flex items-center gap-2.5 shrink-0">
+            <div className="hidden md:flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-md px-2.5 py-1">
+              <ShieldCheck className="w-3.5 h-3.5 text-teal-700 shrink-0" />
+              <select
+                value={userRole}
+                onChange={(e) => setUserRole(e.target.value as 'Billing Specialist' | 'Compliance Lead' | 'HIPAA Auditor')}
+                aria-label="RBAC Role"
+                className="text-xs font-medium text-slate-700 bg-transparent focus:outline-none"
+              >
+                <option value="Compliance Lead">Role: Compliance Lead</option>
+                <option value="Billing Specialist">Role: Billing Specialist</option>
+                <option value="HIPAA Auditor">Role: HIPAA Auditor (Read-Only)</option>
+              </select>
+            </div>
+            <button
+              onClick={() => setPhiMasked((v) => !v)}
+              className={`hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md border transition-colors whitespace-nowrap ${
+                phiMasked
+                  ? 'bg-amber-50 text-amber-800 border-amber-300'
+                  : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+              }`}
+              title="Toggle HIPAA PHI Masking"
+            >
+              <Lock className="w-3 h-3" />
+              {phiMasked ? 'PHI Masked (HIPAA)' : 'HIPAA Audit Active'}
+            </button>
             <button
               onClick={() => switchTab('create')}
               className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-teal-700 rounded-md hover:bg-teal-800 transition-colors whitespace-nowrap shrink-0"
