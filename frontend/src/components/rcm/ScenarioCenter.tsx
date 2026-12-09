@@ -200,6 +200,7 @@ export default function ScenarioCenter({ scenarios, onRefresh, onOpenClaim }: Sc
                   {SCENARIO_GUIDES[s.scenario_number] && (
                     <button
                       onClick={() => setGuideScenario(SCENARIO_GUIDES[s.scenario_number])}
+                      title="Step-by-Step Guide: Opens the sample data, click-by-click instructions, and plain-English sales script for this scenario."
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded hover:bg-slate-50 whitespace-nowrap shrink-0"
                     >
                       <BookOpen className="w-3 h-3" />
@@ -209,6 +210,7 @@ export default function ScenarioCenter({ scenarios, onRefresh, onOpenClaim }: Sc
                   <button
                     onClick={() => runScenario(s.id)}
                     disabled={isBusy}
+                    title="Run Demo: Automatically creates and executes this entire workflow in one click so you can inspect the result."
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-teal-700 rounded hover:bg-teal-800 disabled:opacity-50 whitespace-nowrap shrink-0"
                   >
                     <Play className="w-3 h-3" />

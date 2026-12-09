@@ -157,12 +157,12 @@ export async function PATCH(req: NextRequest) {
         JSON.stringify([]),
         ts
       );
-      db.prepare(`UPDATE appeal_cases SET status = 'awaiting_human_approval', updated_at = ? WHERE id = ?`).run(ts, appeal_case_id);
-      db.prepare(`UPDATE claims SET status = 'awaiting_human_approval', updated_at = ? WHERE id = ?`).run(ts, appeal.claim_id);
+      db.prepare(`UPDATE appeal_cases SET status = 'approved', updated_at = ? WHERE id = ?`).run(ts, appeal_case_id);
+      db.prepare(`UPDATE claims SET status = 'appeal_approved', updated_at = ? WHERE id = ?`).run(ts, appeal.claim_id);
       addTimelineEvent(db, {
         claimId: String(appeal.claim_id),
-        stepName: 'Human Review',
-        status: 'pending',
+        stepName: 'Appeal Submitted & Approved',
+        status: 'completed',
         actor: 'Appeals Specialist',
         referenceId: String(appeal.appeal_number),
         summary: `Submitted ${appeal.appeal_number} to Human Review Queue.`,

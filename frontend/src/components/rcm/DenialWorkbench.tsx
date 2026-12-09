@@ -177,6 +177,7 @@ export default function DenialWorkbench({ onOpenClaim, onNavigateTab, onRefreshP
                     <button
                       onClick={() => triggerAction(String(active.claim_id), 'reanalyze_denial', { denial_id: active.id }).then((r) => r && setNotice('AI denial analysis refreshed.'))}
                       disabled={busy}
+                      title="Re-Analyze: Runs AI root-cause analysis on this denial to recommend Appeal, Corrected Claim, or Write-Off."
                       className="inline-flex items-center gap-1 px-2 py-1 border border-slate-300 bg-white rounded hover:bg-slate-100"
                     >
                       <RefreshCw className="w-3 h-3" /> Re-Analyze
@@ -258,6 +259,7 @@ export default function DenialWorkbench({ onOpenClaim, onNavigateTab, onRefreshP
                 <div className="flex flex-wrap items-center gap-2">
                   <button
                     onClick={() => onOpenClaim(String(active.claim_id))}
+                    title="Corrected Claim: Opens the claim to fix coding/modifier/member ID errors (Frequency 7) instead of filing a formal appeal."
                     className="inline-flex items-center gap-1.5 px-3 py-2 border border-slate-300 bg-white text-slate-800 rounded-md hover:bg-slate-50 font-medium"
                   >
                     <GitBranch className="w-3.5 h-3.5" />
@@ -272,6 +274,7 @@ export default function DenialWorkbench({ onOpenClaim, onNavigateTab, onRefreshP
                       })
                     }
                     disabled={busy}
+                    title="Draft AI Appeal: Uses AI to write a formal appeal letter citing clinical notes and payer policy, then sends it to AI Appeal Center."
                     className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-teal-700 text-white rounded-md hover:bg-teal-800 font-medium"
                   >
                     <FileEdit className="w-3.5 h-3.5" />

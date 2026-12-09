@@ -53,10 +53,8 @@ const INTERNAL_TABS: Array<{ id: InternalTab; label: string; icon: React.Compone
   { id: 'claims', label: 'Claims', icon: FileText },
   // { id: 'create', label: 'Create Claim', icon: FilePlus },
   { id: 'documents', label: 'Documents', icon: FolderOpen },
-  { id: 'denials', label: 'Denial Workbench', icon: AlertTriangle },
-  { id: 'appeals', label: 'AI Appeal Center', icon: Sparkles },
-  { id: 'review', label: 'Human Review', icon: CheckSquare },
-  { id: 'submissions', label: 'Submission Tracking', icon: Send },
+  { id: 'denials', label: 'Denial & Appeal Workflow', icon: AlertTriangle },
+  // { id: 'submissions', label: 'Submission Tracking', icon: Send },
   { id: 'payments', label: 'Payment & Recovery', icon: DollarSign },
   // { id: 'audit', label: 'Audit Trail', icon: History },
   // { id: 'config', label: 'Configuration', icon: Settings },
@@ -65,6 +63,7 @@ const INTERNAL_TABS: Array<{ id: InternalTab; label: string; icon: React.Compone
 
 export default function RcmWorkspace() {
   const [activeTab, setActiveTab] = useState<InternalTab>('overview');
+  const [denialFlowStep, setDenialFlowStep] = useState<1 | 2 | 3>(1);
   const [selectedClaimId, setSelectedClaimId] = useState<string | null>(null);
   const [userRole, setUserRole] = useState<'Billing Specialist' | 'Compliance Lead' | 'HIPAA Auditor'>('Compliance Lead');
   const [phiMasked, setPhiMasked] = useState(false);
@@ -122,6 +121,16 @@ export default function RcmWorkspace() {
 
   function switchTab(tab: string) {
     setSelectedClaimId(null);
+    if (tab === 'appeals') {
+      setActiveTab('denials');
+      setDenialFlowStep(2);
+      return;
+    }
+    if (tab === 'review') {
+      setActiveTab('denials');
+      setDenialFlowStep(3);
+      return;
+    }
     setActiveTab(tab as InternalTab);
   }
 
@@ -278,23 +287,69 @@ export default function RcmWorkspace() {
               )}
 
               {activeTab === 'denials' && (
-                <DenialWorkbench
-                  onOpenClaim={openClaim}
-                  onNavigateTab={switchTab}
-                  onRefreshParent={loadBootstrap}
-                />
-              )}
+                <div className="space-y-4">
+                  <div className="bg-white border border-slate-200 rounded-lg p-3.5 flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex flex-wrap items-center gap-2">
+                      {(
+                        [
+                          { step: 1, label: '1. Denial Workbench' },
+                          { step: 2, label: '2. AI Appeal Center' },
+                        ] as const
+                      ).map((item) => (
+                        <button
+                          key={item.step}
+                          type="button"
+                          onClick={() => setDenialFlowStep(item.step)}
+                          className={`px-3 py-1.5 text-xs font-medium rounded-md border transition-colors ${
+                            denialFlowStep === item.step
+                              ? 'bg-teal-700 text-white border-teal-700'
+                              : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                          }`}
+                        >
+                          {item.label}
+                        </button>
+                      ))}
+                    </div>
+                    <div className="flex items-center gap-2">
+                      {denialFlowStep > 1 && (
+                        <button
+                          type="button"
+                          onClick={() => setDenialFlowStep(1)}
+                          className="px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-md hover:bg-slate-50"
+                        >
+                          ← Back
+                        </button>
+                      )}
+                      {denialFlowStep < 2 && (
+                        <button
+                          type="button"
+                          onClick={() => setDenialFlowStep(2)}
+                          className="px-3.5 py-1.5 text-xs font-medium text-white bg-teal-700 rounded-md hover:bg-teal-800"
+                        >
+                          Next →
+                        </button>
+                      )}
+                    </div>
+                  </div>
 
-              {activeTab === 'appeals' && (
-                <AppealCenter onRefreshParent={loadBootstrap} onNavigateTab={switchTab} />
-              )}
-
-              {activeTab === 'review' && (
-                <HumanReviewQueue
-                  onOpenClaim={openClaim}
-                  onNavigateTab={switchTab}
-                  onRefreshParent={loadBootstrap}
-                />
+                  {denialFlowStep === 1 && (
+                    <DenialWorkbench
+                      onOpenClaim={openClaim}
+                      onNavigateTab={switchTab}
+                      onRefreshParent={loadBootstrap}
+                    />
+                  )}
+                  {denialFlowStep === 2 && (
+                    <AppealCenter onRefreshParent={loadBootstrap} onNavigateTab={switchTab} />
+                  )}
+                  {denialFlowStep === 3 && (
+                    <HumanReviewQueue
+                      onOpenClaim={openClaim}
+                      onNavigateTab={switchTab}
+                      onRefreshParent={loadBootstrap}
+                    />
+                  )}
+                </div>
               )}
 
               {activeTab === 'submissions' && (

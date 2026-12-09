@@ -194,20 +194,13 @@ export default function AppealCenter({ onRefreshParent, onNavigateTab }: AppealC
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-slate-500">AI Regenerate Section:</span>
                     <button
-                      onClick={() => callAppealPatch({ action: 'regenerate_section', section: 'clinical_and_policy_justification' }).then((r) => r && setNotice('Regenerated clinical justification section.'))}
+                      onClick={() => callAppealPatch({ action: 'regenerate_section', section: 'clinical_and_policy_justification' }).then((r) => r && setNotice('Appeal regenerated.'))}
                       disabled={busy}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 border border-slate-300 rounded hover:bg-slate-50"
+                      title="Regenerate Appeal"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 border border-slate-300 rounded hover:bg-slate-50 text-slate-700"
                     >
-                      <RefreshCw className="w-3 h-3" /> Clinical & Policy Justification
-                    </button>
-                    <button
-                      onClick={() => callAppealPatch({ action: 'regenerate_section', section: 'denial_summary' }).then((r) => r && setNotice('Regenerated denial summary section.'))}
-                      disabled={busy}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 border border-slate-300 rounded hover:bg-slate-50"
-                    >
-                      <RefreshCw className="w-3 h-3" /> Denial Summary
+                      <RefreshCw className="w-3.5 h-3.5" /> Regenerate
                     </button>
                   </div>
 
@@ -233,15 +226,13 @@ export default function AppealCenter({ onRefreshParent, onNavigateTab }: AppealC
                   )}
                   <div className="flex items-center gap-2 ml-auto">
                     <button
-                      onClick={() => callAppealPatch({ action: 'send_to_review' }).then((r) => r && setNotice('Queued for mandatory Human Verification.'))}
+                      onClick={() => callAppealPatch({ action: 'send_to_review' }).then((r) => r && setNotice('Appeal submitted successfully.'))}
                       disabled={busy}
+                      title="Submit this appeal directly to the payer."
                       className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-teal-700 rounded-md hover:bg-teal-800"
                     >
                       <Send className="w-3.5 h-3.5" />
-                      Send to Human Review Queue
-                    </button>
-                    <button onClick={() => onNavigateTab('review')} className="text-xs font-medium text-teal-700 hover:underline">
-                      Open Human Review →
+                      Submit Appeal
                     </button>
                   </div>
                 </div>

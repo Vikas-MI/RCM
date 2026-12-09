@@ -563,6 +563,7 @@ export default function CreateClaimWizard({
                       const code = encForm.authorization_number.trim() || `AUTH-278-${Math.floor(10000 + Math.random() * 90000)}`;
                       setEncForm({ ...encForm, authorization_number: code });
                     }}
+                    title="X12 278 Prior Auth Check: Asks the insurer before treatment if they approve this procedure, and fills in an AUTH number."
                     className="px-2.5 py-2 text-xs font-medium text-teal-700 bg-teal-50 border border-teal-200 rounded hover:bg-teal-100 whitespace-nowrap shrink-0"
                   >
                     Run 278 Check
@@ -592,12 +593,14 @@ export default function CreateClaimWizard({
               <div className="flex items-center gap-2 text-xs">
                 <button
                   onClick={() => setClaimFormat('CMS-1500')}
+                  title="CMS-1500 Professional: Used by doctors, clinics, and outpatient specialists (e.g. office visits, MRIs). Click to bill as a professional claim."
                   className={`px-3 py-1.5 rounded border font-medium ${claimFormat === 'CMS-1500' ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-700 border-slate-300'}`}
                 >
                   CMS-1500 Professional
                 </button>
                 <button
                   onClick={() => setClaimFormat('UB-04')}
+                  title="UB-04 Institutional: Used by hospitals and inpatient/outpatient facilities for room, board, and facility charges. Click to bill as a hospital claim."
                   className={`px-3 py-1.5 rounded border font-medium ${claimFormat === 'UB-04' ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-700 border-slate-300'}`}
                 >
                   UB-04 Institutional
