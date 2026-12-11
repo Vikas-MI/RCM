@@ -150,7 +150,9 @@ export async function POST(req: NextRequest, context: { params: Promise<{ id: st
         .all(id, claim.current_version) as Array<Record<string, unknown>>;
 
       const newClaimId = genId('clm');
-      const corrNumber = `${claim.claim_number}-C${Number(claim.current_version) + 1}`;
+      const baseCorrNumber = `${claim.claim_number}-C${Number(claim.current_version) + 1}`;
+      const existingCorr = db.prepare(`SELECT id FROM claims WHERE claim_number = ?`).get(baseCorrNumber);
+      const corrNumber = existingCorr ? `${baseCorrNumber}-${Date.now().toString().slice(-3)}` : baseCorrNumber;
       const origIcn = String(claim.payer_claim_control_number || body.original_icn || 'ICN-ORIG-REF');
       const newLines = Array.isArray(body.line_items) ? body.line_items : lines;
       const newIcd = Array.isArray(body.icd10_codes)
@@ -177,7 +179,7 @@ export async function POST(req: NextRequest, context: { params: Promise<{ id: st
       db.prepare(
         `INSERT INTO claims
          (id, claim_number, patient_id, insurance_policy_id, secondary_policy_id, payer_id, provider_id, billing_provider_id, encounter_id, claim_format, frequency_code, original_claim_id, payer_claim_control_number, place_of_service, date_of_service, icd10_codes, authorization_number, total_billed_amount, remaining_balance, status, current_version, scenario_id, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '7', ?, ?, ?, ?, ?, ?, ?, ?, 'awaiting_human_approval', 1, ?, ?, ?)`
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '7', ?, ?, ?, ?, ?, ?, ?, ?, 'scrubbed_pass', 1, ?, ?, ?)`
       ).run(
         newClaimId,
         corrNumber,
@@ -231,7 +233,7 @@ export async function POST(req: NextRequest, context: { params: Promise<{ id: st
       const corrId = genId('cor');
       db.prepare(
         `INSERT INTO corrected_claims (id, original_claim_id, corrected_claim_id, denial_id, frequency_code, payer_original_icn, correction_reason, changed_fields_json, status, created_at)
-         VALUES (?, ?, ?, ?, '7', ?, ?, ?, 'awaiting_human_approval', ?)`
+         VALUES (?, ?, ?, ?, '7', ?, ?, ?, 'scrubbed_pass', ?)`
       ).run(
         corrId,
         id,
@@ -278,7 +280,7 @@ export async function POST(req: NextRequest, context: { params: Promise<{ id: st
       addTimelineEvent(db, {
         claimId: newClaimId,
         stepName: 'Corrected Claim Created',
-        status: 'awaiting_human_approval',
+        status: 'scrubbed_pass',
         actor: String(body.actor || 'Billing Specialist'),
         referenceId: corrNumber,
         summary: `Replacement claim for ${claim.claim_number} (ICN ${origIcn}) queued for Human Review.`,

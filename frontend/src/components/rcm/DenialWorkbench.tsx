@@ -257,34 +257,39 @@ export default function DenialWorkbench({ onOpenClaim, onNavigateTab, onRefreshP
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
-                  <button
-                    onClick={() => onOpenClaim(String(active.claim_id))}
-                    title="Corrected Claim: Opens the claim to fix coding/modifier/member ID errors (Frequency 7) instead of filing a formal appeal."
-                    className="inline-flex items-center gap-1.5 px-3 py-2 border border-slate-300 bg-white text-slate-800 rounded-md hover:bg-slate-50 font-medium"
-                  >
-                    <GitBranch className="w-3.5 h-3.5" />
-                    Corrected Claim
-                  </button>
+                  {['CORRECTED_CLAIM', 'ELIGIBILITY_CORRECTION', 'WRITE_OFF'].includes(String(active.recommended_action || '')) ? (
+                    <>
+                      <span className="px-2.5 py-1 text-[11px] font-medium rounded bg-amber-50 text-amber-800 border border-amber-200">
+                        Small Fix · Appeal Not Needed
+                      </span>
+                      <button
+                        onClick={() => onOpenClaim(String(active.claim_id))}
+                        title="Corrected Claim: Opens the claim to fix coding/modifier/member ID errors (Frequency 7) instead of filing a formal appeal."
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-teal-700 text-white rounded-md hover:bg-teal-800 font-medium"
+                      >
+                        <GitBranch className="w-3.5 h-3.5" />
+                        Fix &amp; Resubmit (Corrected Claim)
+                      </button>
+                    </>
+                  ) : (
+                    <span className="px-2.5 py-1 text-[11px] font-medium rounded bg-teal-50 text-teal-800 border border-teal-200">
+                      Formal Appeal Required
+                    </span>
+                  )}
                   <button
                     onClick={() =>
                       triggerAction(String(active.claim_id), 'generate_appeal', { denial_id: active.id }).then((r) => {
                         if (r) {
-                          setNotice('AI Appeal Draft generated! Open AI Appeal Center or Human Review.');
+                          onNavigateTab('appeals');
                         }
                       })
                     }
                     disabled={busy}
-                    title="Draft AI Appeal: Uses AI to write a formal appeal letter citing clinical notes and payer policy, then sends it to AI Appeal Center."
+                    title="Draft AI Appeal: Uses AI to write a formal appeal letter and opens AI Appeal Center to submit."
                     className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-teal-700 text-white rounded-md hover:bg-teal-800 font-medium"
                   >
                     <FileEdit className="w-3.5 h-3.5" />
                     Draft AI Appeal
-                  </button>
-                  <button
-                    onClick={() => onNavigateTab('appeals')}
-                    className="px-3 py-2 text-teal-700 hover:underline font-medium"
-                  >
-                    Appeal Center →
                   </button>
                 </div>
               </div>
